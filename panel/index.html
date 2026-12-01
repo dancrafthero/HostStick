@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>HostStick</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+    <link
+        rel="stylesheet"
+        href="/style.css"
+    >
+</head>
+
+<body>
+
+<div id="app">
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-mark"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M12 7.5h5M12 16.5h5"/></svg></div>
+
+            <div class="brand-text">
+                <strong>HostStick</strong>
+                <span>SERVER CONTROL</span>
+            </div>
+
+        </div>
+
+        <nav class="main-nav">
+
+            <a
+                href="/"
+                class="nav-item"
+                data-route="/"
+            >
+                <span class="nav-icon">⌂</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a
+                href="/servers"
+                class="nav-item"
+                data-route="/servers"
+            >
+                <span class="nav-icon">▣</span>
+                <span>Servers</span>
+            </a>
+
+            <a
+                href="/minecraft"
+                class="nav-item"
+                data-route="/minecraft"
+            >
+                <span class="nav-icon">◆</span>
+                <span>Versions</span>
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <a
+                href="/backups"
+                class="nav-item"
+                data-route="/backups"
+            >
+                <span class="nav-icon">◈</span>
+                <span>Backups</span>
+            </a>
+
+            <a href="/schedule" class="nav-item" data-route="/schedule"><span class="nav-icon">◷</span><span>Schedule</span></a>
+            <a href="/network"
+                class="nav-item"
+                data-route="/network"
+            >
+                <span class="nav-icon">⌁</span>
+                <span>Relay</span>
+            </a>
+
+            <a href="/plans"
+                class="nav-item"
+                data-route="/plans"
+            >
+                <span class="nav-icon">✦</span>
+                <span>Plans</span>
+            </a>
+
+            <a
+                href="/resources"
+                class="nav-item"
+                data-route="/resources"
+            >
+                <span class="nav-icon">▥</span>
+                <span>Resources</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="connection-status">
+                <span class="status-dot"></span>
+
+                <div>
+                    <strong>HostStick Online</strong>
+                    <small id="connection-address">
+                        127.0.0.1:64001
+                    </small>
+                </div>
+            </div>
+
+            <div class="sidebar-version">
+                HostStick UI v1
+            </div>
+
+            <button class="update-button" id="update-button" type="button">
+                Update HostStick
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN
+         ===================================================== -->
+
+    <main class="main">
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button
+                    id="mobile-menu"
+                    class="icon-button mobile-only"
+                    type="button"
+                    aria-label="Open menu"
+                >
+                    ☰
+                </button>
+
+                <div>
+
+                    <div
+                        id="breadcrumb"
+                        class="breadcrumb"
+                    >
+                        HostStick / DASHBOARD
+                    </div>
+
+                    <h1 id="page-title">
+                        Dashboard
+                    </h1>
+
+                </div>
+
+            </div>
+
+            <div class="topbar-actions">
+
+                <button
+                    id="refresh-button"
+                    class="secondary-button"
+                    type="button"
+                >
+                    ↻
+                    <span>Refresh</span>
+                </button>
+
+                <button
+                    id="quick-create"
+                    class="primary-button"
+                    type="button"
+                >
+                    +
+                    <span>New Server</span>
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- =================================================
+             PAGE CONTENT
+             ================================================= -->
+
+        <div class="content">
+
+
+            <!-- =================================================
+                 DASHBOARD
+                 ================================================= -->
+
+            <section
+                id="page-dashboard"
+                class="page"
+                data-page="/"
+            >
+
+                <div class="hero">
+
+                    <div class="hero-copy">
+
+                        <div class="eyebrow">
+                            SERVER MANAGEMENT PLATFORM
+                        </div>
+
+                        <h2>
+                            Your servers.
+                            <span>Your control.</span>
+                        </h2>
+
+                        <p>
+                            Manage Minecraft servers, monitor hardware,
+                            control resources and keep your data backed up
+                            from one portable control panel.
+                        </p>
+
+                        <div class="hero-actions">
+
+                            <button
+                                class="primary-button"
+                                type="button"
+                                id="hero-new-server"
+                            >
+                                + Create Server
+                            </button>
+
+                            <a
+                                href="/servers"
+                                class="secondary-button link-button"
+                            >
+                                View Servers
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <div class="hero-orbit">
+
+                        <div class="orbit-ring ring-one"></div>
+                        <div class="orbit-ring ring-two"></div>
+                        <div class="orbit-ring ring-three"></div>
+
+                        <div class="orbit-core">
+                            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M12 7.5h5M12 16.5h5"/></svg>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SYSTEM METRICS -->
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="eyebrow">SYSTEM</span>
+                        <h3>At a glance</h3>
+                    </div>
+
+                    <span
+                        id="system-updated"
+                        class="muted"
+                    >
+                        Updating…
+                    </span>
+
+                </div>
+
+                <div class="metric-grid">
+
+                    <article class="metric-card">
+
+                        <div class="metric-top">
+                            <span>PROCESSOR</span>
+                            <span class="metric-icon">◉</span>
+                        </div>
+
+                        <div
+                            id="dashboard-cpu"
+                            class="metric-value"
+                        >
+                            —
+                        </div>
+
+                        <div
+                            id="dashboard-cpu-detail"
+                            class="metric-detail"
+                        >
+                            Detecting processor…
+                        </div>
+
+                        <div class="metric-bar">
+                            <div
+                                id="dashboard-cpu-bar"
+                                class="metric-bar-fill"
+                            ></div>
+                        </div>
+
+                    </article>
+
+
+                    <article class="metric-card">
+
+                        <div class="metric-top">
+                            <span>MEMORY</span>
+                            <span class="metric-icon">▤</span>
+                        </div>
+
+                        <div
+                            id="dashboard-memory"
+                            class="metric-value"
+                        >
+                            —
+                        </div>
+
+                        <div
+                            id="dashboard-memory-detail"
+                            class="metric-detail"
+                        >
+                            Detecting memory…
+                        </div>
+
+                        <div class="metric-bar">
+                            <div
+                                id="dashboard-memory-bar"
+                                class="metric-bar-fill"
+                            ></div>
+                        </div>
+
+                    </article>
+
+
+                    <article class="metric-card">
+
+                        <div class="metric-top">
+                            <span>HostStick STORAGE</span>
+                            <span class="metric-icon">▰</span>
+                        </div>
+
+                        <div
+                            id="dashboard-storage"
+                            class="metric-value"
+                        >
+                            —
+                        </div>
+
+                        <div
+                            id="dashboard-storage-detail"
+                            class="metric-detail"
+                        >
+                            Detecting storage…
+                        </div>
+
+                        <div class="metric-bar">
+                            <div
+                                id="dashboard-storage-bar"
+                                class="metric-bar-fill"
+                            ></div>
+                        </div>
+
+                    </article>
+
+
+                    <article class="metric-card">
+
+                        <div class="metric-top">
+                            <span>UPTIME</span>
+                            <span class="metric-icon">◷</span>
+                        </div>
+
+                        <div
+                            id="dashboard-uptime"
+                            class="metric-value metric-value-small"
+                        >
+                            —
+                        </div>
+
+                        <div
+                            id="dashboard-hostname"
+                            class="metric-detail"
+                        >
+                            Detecting host…
+                        </div>
+
+                        <div class="metric-status">
+                            <span class="status-dot"></span>
+                            SYSTEM ONLINE
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                <!-- ACTIVE SERVERS -->
+
+                <div class="section-heading section-heading-spaced">
+
+                    <div>
+                        <span class="eyebrow">LIVE</span>
+                        <h3>Active Servers</h3>
+                    </div>
+
+                    <a
+                        href="/servers"
+                        class="text-link"
+                    >
+                        Manage all →
+                    </a>
+
+                </div>
+
+                <div
+                    id="dashboard-servers"
+                    class="server-grid"
+                >
+                    <div class="empty-state">
+                        <div class="empty-icon">◌</div>
+                        <h3>Loading servers</h3>
+                        <p>Checking HostStick processes…</p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 SERVERS
+                 ================================================= -->
+
+            <section
+                id="page-servers"
+                class="page"
+                data-page="/servers"
+            >
+
+                <div class="page-intro">
+
+                    <div>
+                        <span class="eyebrow">SERVER MANAGER</span>
+                        <h2>Servers</h2>
+                        <p>
+                            Create, start, stop and manage every server
+                            configured on this HostStick installation.
+                        </p>
+                    </div>
+
+                    <button
+                        id="servers-new-button"
+                        class="primary-button"
+                        type="button"
+                    >
+                        + New Server
+                    </button>
+
+                </div>
+
+                <div class="server-search-row">
+                    <input
+                        id="server-search"
+                        class="search-box"
+                        type="search"
+                        placeholder="Search servers by name"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div
+                    id="server-summary"
+                    class="summary-strip"
+                >
+                    <div>
+                        <strong id="server-summary-total">0</strong>
+                        <span>Total</span>
+                    </div>
+
+                    <div>
+                        <strong id="server-summary-running">0</strong>
+                        <span>Running</span>
+                    </div>
+
+                    <div>
+                        <strong id="server-summary-stopped">0</strong>
+                        <span>Stopped</span>
+                    </div>
+
+                    <div>
+                        <strong id="server-summary-error">0</strong>
+                        <span>Attention</span>
+                    </div>
+                </div>
+
+                <div
+                    id="servers-list"
+                    class="server-list"
+                >
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 SERVER DETAIL
+                 ================================================= -->
+
+            <section
+                id="page-server-detail"
+                class="page"
+                data-page="/servers"
+            >
+
+                <div
+                    id="server-detail-content"
+                    class="server-detail"
+                >
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 MINECRAFT
+                 ================================================= -->
+
+            <section
+                id="page-minecraft"
+                class="page"
+                data-page="/minecraft"
+            >
+
+                <div class="page-intro">
+
+                    <div>
+                        <span class="eyebrow">SERVER SOFTWARE</span>
+                        <h2>Versions</h2>
+                        <p>
+                            Install and manage server software and
+                            Minecraft versions for your servers.
+                        </p>
+                    </div>
+
+                    <button
+                        id="minecraft-refresh"
+                        class="secondary-button"
+                        type="button"
+                    >
+                        ↻ Refresh Library
+                    </button>
+
+                </div>
+
+
+                <div class="minecraft-controls">
+
+                    <label class="software-filter">
+                        <span>Software</span>
+                        <select id="version-software-filter">
+                            <option value="vanilla">Vanilla</option>
+                            <option value="paper">Paper</option>
+                            <option value="fabric">Fabric</option>
+                            <option value="spigot">Spigot</option>
+                            <option value="bukkit">Bukkit</option>
+                            <option value="forge">Forge</option>
+                            <option value="neoforge">NeoForge</option>
+                            <option value="sponge">Sponge</option>
+                        </select>
+                    </label>
+
+                    <div class="search-box">
+
+                        <span>⌕</span>
+
+                        <input
+                            id="version-search"
+                            type="search"
+                            placeholder="Search versions…"
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+                    <label class="toggle-control">
+
+                        <input
+                            id="show-snapshots"
+                            type="checkbox"
+                        >
+
+                        <span class="toggle-slider"></span>
+
+                        <span>
+                            Show snapshots
+                        </span>
+
+                    </label>
+
+                </div>
+
+
+                <div
+                    id="minecraft-library"
+                    class="version-grid"
+                >
+                    <div class="empty-state">
+                        <div class="empty-icon">◆</div>
+                        <h3>Loading versions</h3>
+                        <p>Reading the software version list…</p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 BACKUPS
+                 ================================================= -->
+
+            <section
+                id="page-backups"
+                class="page"
+                data-page="/backups"
+            >
+
+                <div class="page-intro">
+
+                    <div>
+                        <span class="eyebrow">DATA PROTECTION</span>
+                        <h2>Backups</h2>
+                        <p>
+                            Centralised backups for your HostStick
+                            installation and individual servers.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="backup-hero">
+
+                    <div class="backup-icon">
+                        ◈
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Backup Manager
+                        </h3>
+
+                        <p>
+                            Server-aware backups, multiple storage
+                            destinations, scheduled backups, retention
+                            policies and restore operations will live here.
+                        </p>
+
+                    </div>
+
+                    <span class="coming-badge">
+                        MANUAL BACKUPS READY
+                    </span>
+
+                </div>
+
+                <div id="backups-overview"></div>
+
+
+                <div class="backup-storage-section">
+
+                    <article class="panel-card">
+
+                        <div class="card-heading">
+                            <div>
+                                <span class="eyebrow">
+                                    DESTINATIONS
+                                </span>
+                                <h3>Backup Storage</h3>
+                            </div>
+
+                            <span class="status-pill neutral" id="backup-dest-count">
+                                …
+                            </span>
+                        </div>
+
+                    </article>
+
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 NETWORK
+                 ================================================= -->
+
+            <section
+                id="page-network"
+                class="page"
+                data-page="/network"
+            >
+
+                <div class="page-intro">
+
+                    <div>
+                        <span class="eyebrow">REMOTE ACCESS</span>
+                        <h2>Relay</h2>
+                        <p>
+                            Tunnel status and the address friends use to
+                            reach this HostStick from outside your network.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="network-content"
+                    class="network-grid"
+                >
+                </div>
+
+            </section>
+
+            <section
+                id="page-plans"
+                class="page"
+                data-page="/plans"
+            >
+                <div id="billing-content" class="billing-wrap"></div>
+            </section>
+
+
+            <!-- =================================================
+                 RESOURCES
+                 ================================================= -->
+
+            <section
+                id="page-resources"
+                class="page"
+                data-page="/resources"
+            >
+
+                <div class="page-intro">
+
+                    <div>
+                        <span class="eyebrow">HARDWARE MONITOR</span>
+                        <h2>Resources</h2>
+                        <p>
+                            Live processor, memory, storage and system
+                            information.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="resource-details"
+                    class="resource-layout"
+                >
+                </div>
+
+            </section>
+            <section id="page-schedule" class="page" data-page="/schedule">
+                <div class="page-intro">
+                    <div>
+                        <span class="eyebrow">AUTOMATION</span>
+                        <h2>Schedule</h2>
+                        <p>Restart, back up or run commands automatically. The scheduled restart group defaults to 3:00 AM.</p>
+                    </div>
+                    <button id="schedule-new" class="primary-button" type="button">+ New Task</button>
+                </div>
+                <div id="schedule-content"></div>
+            </section>
+
+
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- =========================================================
+     CREATE SERVER MODAL
+     ========================================================= -->
+
+<div
+    id="create-modal"
+    class="modal-backdrop hidden"
+>
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <div>
+                <span class="eyebrow">
+                    SERVER MANAGER
+                </span>
+
+                <h2>
+                    Create Server
+                </h2>
+            </div>
+
+            <button
+                id="modal-close"
+                class="icon-button"
+                type="button"
+                aria-label="Close"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="create-server-form">
+
+            <label class="form-field">
+
+                <span>
+                    Server name
+                </span>
+
+                <input
+                    id="create-name"
+                    name="name"
+                    type="text"
+                    maxlength="64"
+                    placeholder="my-survival-server"
+                    required
+                >
+
+                <small>
+                    Letters, numbers, dots, dashes and underscores.
+                </small>
+
+            </label>
+
+
+            <label class="form-field">
+
+                <span>
+                    Server type
+                </span>
+
+                <select
+                    id="create-type"
+                    name="server_type"
+                >
+                    <option value="minecraft">
+                        Minecraft
+                    </option>
+                </select>
+
+                <small id="create-type-hint"></small>
+
+            </label>
+
+
+            <div id="create-minecraft-fields" class="create-minecraft-only">
+
+                <label class="form-field">
+                    <span>Server software</span>
+                    <select id="create-software" name="software">
+                        <option value="vanilla">Vanilla</option>
+                        <option value="paper">Paper</option>
+                        <option value="fabric">Fabric</option>
+                        <option value="spigot">Spigot</option>
+                        <option value="bukkit">Bukkit</option>
+                        <option value="forge">Forge</option>
+                        <option value="neoforge">NeoForge</option>
+                        <option value="sponge">Sponge</option>
+                    </select>
+                </label>
+
+                <label class="form-field">
+
+                    <span>
+                        Minecraft version
+                    </span>
+
+                    <select
+                        id="create-version"
+                        name="version"
+                    >
+                        <option value="">
+                            Loading versions…
+                        </option>
+                    </select>
+
+                </label>
+
+            </div>
+
+            <div id="create-type-fields"></div>
+
+
+            <div class="form-row">
+                <div class="form-field">
+                    <span>Minimum memory (MB)</span>
+                    <input id="create-memory-min" name="memory_min" type="number" min="128" step="128" value="1024" required>
+                    <div class="mem-presets" id="create-min-presets"></div>
+                </div>
+                <div class="form-field">
+                    <span>Maximum memory (MB)</span>
+                    <input id="create-memory-max" name="memory_max" type="number" min="128" step="128" value="4096" required>
+                    <div class="mem-presets" id="create-max-presets"></div>
+                </div>
+            </div>
+
+            <div class="create-minecraft-only">
+                <div class="form-row">
+                    <label class="form-field"><span>Max players</span><input id="create-max-players" type="number" min="1" max="1000" value="20"></label>
+                    <label class="form-field"><span>Render distance (chunks)</span><input id="create-view" type="number" min="2" max="32" value="10"></label>
+                </div>
+                <div class="form-row">
+                    <label class="form-field"><span>Simulation distance (chunks)</span><input id="create-sim" type="number" min="3" max="32" value="10"></label>
+                    <label class="form-field"><span>Spawn protection (blocks)</span><input type="number" value="0" disabled><small>Starts at 0. Change it later in Configuration.</small></label>
+                </div>
+                <label class="form-check"><input id="create-whitelist" type="checkbox"><span>Enable whitelist</span></label>
+            </div>
+            <label class="form-check"><input id="create-restart" type="checkbox" checked><span>Include in scheduled restart group</span></label>
+
+            <div
+                id="create-server-error"
+                class="form-error hidden"
+            ></div>
+
+
+            <div class="modal-actions">
+
+                <button
+                    id="modal-cancel"
+                    class="secondary-button"
+                    type="button"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    id="create-submit"
+                    class="primary-button"
+                    type="submit"
+                >
+                    Create Server
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     TOASTS
+     ========================================================= -->
+
+<div
+    id="toast-container"
+    class="toast-container"
+></div>
+
+
+<script src="/app.js"></script>
+
+</body>
+</html>

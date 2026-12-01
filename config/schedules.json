@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "nightly-restart",
+      "name": "Nightly restart",
+      "enabled": true,
+      "action": "restart",
+      "scope": "included",
+      "servers": [],
+      "time": "03:00",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "command": "",
+      "warn_seconds": 30,
+      "builtin": true
+    }
+  ]
+}
