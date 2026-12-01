@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """HostStick self-update.
 
-Checks the official release channel for a newer HostStick build and, on the
+Checks HostStick's public GitHub repository for a newer release and, on the
 user's confirmation, stops every running server and installs it.
 
 A HostStick update is **code only**. The user's servers, worlds, settings and
 backups live in ``servers/``, ``config/``, ``backups/``, ``data/``, ``runtime/``
 and ``logs/`` — those directories are never written by an install, so a user's
-data survives an upgrade untouched.
+data survives an upgrade.
 
-The official release host (the VPS website) does not exist yet, so ``check()``
-reports that it cannot reach the update server unless ``HOSTSTICK_UPDATE_URL``
-points at a real manifest. The manifest is a small JSON file::
+The update source is the GitHub **Releases** page of ``GITHUB_REPO``. The latest
+release's tag (``v1.2.3`` -> ``1.2.3``) is compared with the running ``VERSION``;
+if it is newer, the release's ZIP (an attached ``*.zip`` asset if present,
+otherwise GitHub's auto-generated source zip) is unpacked over the code tree.
 
-    {"version": "1.2.0", "url": "https://.../hoststick-1.2.0.zip", "notes": "..."}
+Set the ``HOSTSTICK_UPDATE_URL`` environment variable to point at a different
+JSON manifest (``{"version", "url", "notes"}``) to override GitHub — that is how
+a dedicated update server can be switched on later.
 """
 
 import json
@@ -30,8 +33,10 @@ ROOT = Path(__file__).resolve().parent.parent
 # The running HostStick version.
 VERSION = "1.0.0"
 
-# Set once the HostStick website exists.
-DEFAULT_MANIFEST_URL = "https://hoststick.example/releases/version.json"
+# HostStick's public repository — the panel's update button reads its Releases.
+GITHUB_REPO = "dancrafthero/HostStick"
+GITHUB_LATEST_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+GITHUB_RELEASES_PAGE = f"https://github.com/{GITHUB_REPO}/releases"
 
 # Directories that an update never touches (the user's data).
 PROTECTED_TOP_LEVEL = {
@@ -41,7 +46,12 @@ PROTECTED_TOP_LEVEL = {
 
 
 def manifest_url():
-    return os.environ.get("HOSTSTICK_UPDATE_URL", DEFAULT_MANIFEST_URL)
+    """Explicit override manifest, or "" to use GitHub releases."""
+    return os.environ.get("HOSTSTICK_UPDATE_URL", "").strip()
+
+
+def _user_agent():
+    return "HostStick/" + VERSION
 
 
 def _parse_version(value):
@@ -67,12 +77,47 @@ def is_newer(latest, current):
     return tuple(a) > tuple(b)
 
 
-def _fetch_json(url, timeout=8):
+def _fetch_json(url, timeout=10):
     request = urllib.request.Request(
-        url, headers={"User-Agent": "HostStick/" + VERSION}
+        url,
+        headers={
+            "User-Agent": _user_agent(),
+            "Accept": "application/vnd.github+json",
+        },
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
+
+
+def _github_release():
+    """Latest GitHub release, normalised to {version, url, notes}."""
+    data = _fetch_json(GITHUB_LATEST_API)
+    tag = str(data.get("tag_name") or data.get("name") or "").strip()
+    version = tag[1:] if tag[:1].lower() == "v" else tag
+    url = str(data.get("zipball_url") or "")
+    for asset in data.get("assets", []) or []:
+        name = str(asset.get("name", ""))
+        if name.lower().endswith(".zip"):
+            url = str(asset.get("browser_download_url") or url)
+            break
+    return {
+        "version": version,
+        "url": url,
+        "notes": str(data.get("body") or ""),
+    }
+
+
+def _manifest():
+    """The update manifest from the override URL, or from GitHub."""
+    override = manifest_url()
+    if override:
+        data = _fetch_json(override)
+        return {
+            "version": str(data.get("version", "")),
+            "url": str(data.get("url", "")),
+            "notes": str(data.get("notes", "")),
+        }
+    return _github_release()
 
 
 def check():
@@ -83,12 +128,21 @@ def check():
         "update_available": False,
         "notes": "",
         "url": "",
+        "source": "github" if not manifest_url() else "custom",
         "error": "",
     }
 
     try:
-        data = _fetch_json(manifest_url())
-    except Exception as error:  # network / DNS / HTTP / JSON
+        data = _manifest()
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            # No releases published yet — nothing to install.
+            return result
+        result["error"] = (
+            f"Could not reach the HostStick update server (HTTP {error.code})."
+        )
+        return result
+    except Exception as error:  # network / DNS / JSON
         result["error"] = (
             "Could not reach the HostStick update server "
             f"({error.__class__.__name__})."
@@ -97,17 +151,15 @@ def check():
 
     latest = str(data.get("version", "")).strip()
     result["latest"] = latest or None
-    result["notes"] = str(data.get("notes", ""))
-    result["url"] = str(data.get("url", ""))
+    result["notes"] = data.get("notes", "")
+    result["url"] = data.get("url", "")
     result["update_available"] = bool(latest) and is_newer(latest, VERSION)
     return result
 
 
 def _download(url, destination):
-    request = urllib.request.Request(
-        url, headers={"User-Agent": "HostStick/" + VERSION}
-    )
-    with urllib.request.urlopen(request, timeout=60) as response:
+    request = urllib.request.Request(url, headers={"User-Agent": _user_agent()})
+    with urllib.request.urlopen(request, timeout=120) as response:
         with open(destination, "wb") as handle:
             while True:
                 chunk = response.read(65536)
@@ -129,6 +181,24 @@ def _is_safe_member(name):
     return True
 
 
+def _common_top_dir(names):
+    """The shared top-level folder of an archive ('x/'), or ''.
+
+    GitHub source zips wrap everything in one folder like
+    ``dancrafthero-HostStick-<sha>/`` which must be stripped on unpack.
+    """
+    tops = set()
+    for name in names:
+        cleaned = name.replace("\\", "/").strip("/")
+        if not cleaned:
+            continue
+        parts = cleaned.split("/")
+        if len(parts) < 2:
+            return ""
+        tops.add(parts[0])
+    return (tops.pop() + "/") if len(tops) == 1 else ""
+
+
 def install(controller):
     """Stop all servers and install the newest build. Data is preserved.
 
@@ -144,8 +214,7 @@ def install(controller):
         return {
             "success": False,
             "stopped": [],
-            "message": "HostStick is already up to date "
-                       f"(v{info['current']}).",
+            "message": f"HostStick is already up to date (v{info['current']}).",
         }
 
     payload_url = info["url"]
@@ -185,10 +254,18 @@ def install(controller):
     installed = 0
     try:
         with zipfile.ZipFile(archive) as bundle:
+            prefix = _common_top_dir(
+                [m.filename for m in bundle.infolist() if not m.is_dir()]
+            )
             for member in bundle.infolist():
-                if member.is_dir() or not _is_safe_member(member.filename):
+                if member.is_dir():
                     continue
-                target = (ROOT / member.filename).resolve()
+                name = member.filename.replace("\\", "/")
+                if prefix and name.startswith(prefix):
+                    name = name[len(prefix):]
+                if not _is_safe_member(name):
+                    continue
+                target = (ROOT / name).resolve()
                 try:
                     target.relative_to(ROOT.resolve())
                 except ValueError:

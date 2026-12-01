@@ -3658,7 +3658,7 @@ document.addEventListener("click", async function (event) {
    ============================================================ */
 
 // Fill these in once the project is published.
-const HOSTSTICK_GITHUB_URL = "";
+const HOSTSTICK_GITHUB_URL = "https://github.com/dancrafthero/HostStick";
 const HOSTSTICK_YOUTUBE_URL = "";
 
 async function renderBillingPage() {
@@ -7668,8 +7668,8 @@ function openUpdateModal(info) {
     if (info.error) {
         body = '<p class="detail-panel-description">' +
             escapeHtml(info.error) + '</p>' +
-            '<p class="muted billing-note">Set an update source to enable this ' +
-            'once the HostStick website is online.</p>';
+            '<p class="muted billing-note">Check your internet connection and ' +
+            'try again, or see the GitHub releases page.</p>';
     } else if (!info.update_available) {
         body = '<p class="detail-panel-description">You are on the latest ' +
             'version (v' + current + '). Nothing to do.</p>';
