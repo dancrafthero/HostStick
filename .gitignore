@@ -1,0 +1,12 @@
+runtime/
+servers/*
+data/*
+logs/*
+backups/*
+_backups/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
