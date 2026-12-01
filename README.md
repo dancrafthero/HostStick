@@ -1,5 +1,7 @@
 # HostStick
 
+**WARNING: This project was made using AI. Roughly 95% of the actual code is vibe-coded.**
+
 **HostStick is a portable Minecraft server manager that runs from a USB stick
 or a folder, with a clean web control panel in your browser.** Plug in a drive,
 start HostStick, and manage Minecraft servers — create them, pick a version,
