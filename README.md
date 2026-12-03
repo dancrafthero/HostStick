@@ -118,10 +118,10 @@ Nothing is downloaded until you ask for it.
 - **Same Wi-Fi:** friends can join using your computer's address and the
   server's port — no setup needed.
 - **Anywhere else (outside your network):** HostStick uses a **relay** (similar
-  to playit.gg). The relay is a **separate program you set up yourself** on an
-  always-on machine (a home server, Raspberry Pi, or a cheap VPS); it is not
-  part of this repository. Once a relay is running, open **Relay** in the panel
-  and connect to it.
+  to playit.gg). The relay server is **open source** — see the
+  [HostStick-Relay](https://github.com/dancrafthero/HostStick-Relay) repo — and
+  you run it yourself on an always-on machine (a home server, Raspberry Pi, or a
+  cheap VPS). Once a relay is running, open **Relay** in the panel and connect.
 
 ---
 
