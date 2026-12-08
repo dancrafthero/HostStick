@@ -6,11 +6,14 @@ rem This file lives in the "Windows" folder; the HostStick folder is one level u
 cd /d "%~dp0.."
 set "ROOT=%CD%"
 
-rem Find a Python 3 interpreter. "py -3" (the Python Launcher) is preferred;
-rem plain "python"/"python3" are the fallbacks.
+rem Prefer the Python bundled on the drive (runtime\python); otherwise a system
+rem one ("py -3" from the Python Launcher is preferred).
 set "PY="
-where py >nul 2>nul
-if not errorlevel 1 set "PY=py -3"
+if exist "%ROOT%\runtime\python\windows-x64\python\python.exe" set PY="%ROOT%\runtime\python\windows-x64\python\python.exe"
+if not defined PY (
+  where py >nul 2>nul
+  if not errorlevel 1 set "PY=py -3"
+)
 if not defined PY (
   where python >nul 2>nul
   if not errorlevel 1 set "PY=python"
@@ -34,10 +37,9 @@ exit /b 0
 
 :nopython
 echo.
-echo   Python 3 was not found on this computer.
-echo   HostStick needs Python 3 to run.
-echo   Opening the Python download page...
+echo   HostStick needs Python 3, which this computer does not have.
+echo   Double-click "Setup Python.bat" once to download a private copy into
+echo   the drive (no install - needs internet), then run this again.
 echo.
-start "" "https://www.python.org/downloads/windows/"
 pause
 exit /b 1

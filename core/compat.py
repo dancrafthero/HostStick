@@ -38,8 +38,48 @@ def java_platform():
     return "linux-x64"
 
 
+def python_platform():
+    """Folder name under runtime/python for this operating system."""
+    if IS_WINDOWS:
+        return "windows-x64"
+    machine = platform.machine().lower()
+    if IS_MAC:
+        return "macos-arm64" if machine in ("arm64", "aarch64") else "macos-x64"
+    return "linux-arm64" if machine in ("aarch64", "arm64") else "linux-x64"
+
+
+def bundled_python():
+    """Path to the Python bundled in runtime/python/<platform>/, or None.
+
+    HostStick can ship a relocatable Python (like the bundled JRE) so it runs
+    on a machine that has no Python installed. The launchers prefer this
+    interpreter; this helper is the code-side view of the same choice.
+    """
+    root = Path(__file__).resolve().parent.parent
+    base = root / "runtime" / "python" / python_platform() / "python"
+    if IS_WINDOWS:
+        candidate = base / "python.exe"
+    else:
+        candidate = base / "bin" / "python3"
+        if not candidate.is_file():
+            try:
+                candidate = next(
+                    p for p in sorted((base / "bin").glob("python3*")) if p.is_file()
+                )
+            except (StopIteration, OSError):
+                candidate = base / "bin" / "python3"
+    return candidate if candidate.is_file() else None
+
+
 def python_executable():
-    """Python interpreter used to launch the panel."""
+    """Interpreter used to launch the panel.
+
+    The bundled interpreter wins when present; otherwise fall back to the one
+    running this process (or the system ``python``/``python3``).
+    """
+    bundled = bundled_python()
+    if bundled is not None:
+        return str(bundled)
     return sys.executable or ("python" if IS_WINDOWS else "python3")
 
 

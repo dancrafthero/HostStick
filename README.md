@@ -68,17 +68,15 @@ Wi-Fi can use `http://<this-computer-ip>:64001`.)
 
 The easiest way is the **double-click launcher for your system** — open the
 matching folder, or see [`LAUNCHERS.md`](LAUNCHERS.md). Each folder has a
-**Start**, a **Stop**, and a **Tasks** launcher:
+**Start**, a **Stop**, a **Tasks** and a **Setup Python** launcher:
 
 **Windows**
 - Double-click **`Windows/Start HostStick.bat`** (Windows refuses to run `.py`
-  files by double-click, so use the `.bat`). If Python isn't installed, the
-  launcher opens the download page for you.
+  files by double-click, so use the `.bat`).
 - To stop, double-click **`Windows/Stop HostStick.bat`**.
 
 **macOS**
-- Double-click **`macOS/Start HostStick.command`** (install Python from
-  <https://www.python.org/downloads/macos/> if prompted).
+- Double-click **`macOS/Start HostStick.command`**.
 - To stop, double-click **`macOS/Stop HostStick.command`**.
 
 **Linux**
@@ -86,6 +84,11 @@ matching folder, or see [`LAUNCHERS.md`](LAUNCHERS.md). Each folder has a
   it and choose **Run**, or run `Linux/start-hoststick.sh` in a terminal.
 - To stop, double-click **`Linux/Stop HostStick.desktop`** (or
   `Linux/stop-hoststick.sh`).
+
+HostStick is a Python 3 app but needs **no Python install**: the launchers use
+the Python **bundled on the drive** (`runtime/python/`), or a system Python 3 if
+present. If a computer has neither, double-click **Setup Python** once (needs
+internet) to download a private Python into the drive.
 
 There are also plain **`Start HostStick.py`** / **`Stop HostStick.py`** launchers
 next to this file, for any system where double-clicking a `.py` works.
@@ -136,7 +139,8 @@ Nothing is downloaded until you ask for it.
 |------|------------|
 | `api.py` | panel entry point |
 | `hoststick.py` | command-line entry point |
-| `Windows/`, `Linux/`, `macOS/` | double-click start/stop/tasks launchers ([`LAUNCHERS.md`](LAUNCHERS.md)) |
+| `Windows/`, `Linux/`, `macOS/` | double-click start/stop/tasks/setup launchers ([`LAUNCHERS.md`](LAUNCHERS.md)) |
+| `tools/` | `fetch-python.sh` / `fetch-python.ps1` (bundled-Python downloader) |
 | `Start HostStick.py`, `Stop HostStick.py` | plain `.py` launchers (where `.py` double-click works) |
 | `panel/` | the web panel (HTML/CSS/JS) |
 | `core/` | server management, panel API, relay client |

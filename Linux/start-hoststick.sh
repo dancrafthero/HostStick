@@ -11,14 +11,29 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 
-PY=""
-for cand in python3 python; do
-    if command -v "$cand" >/dev/null 2>&1; then PY="$cand"; break; fi
-done
-if [ -z "$PY" ]; then
+pick_python() {
+    local pp="" c
+    case "$(uname -s):$(uname -m)" in
+        Linux:aarch64|Linux:arm64)   pp="linux-arm64" ;;
+        Linux:*)                      pp="linux-x64" ;;
+        Darwin:arm64|Darwin:aarch64) pp="macos-arm64" ;;
+        Darwin:*)                     pp="macos-x64" ;;
+    esac
+    if [ -n "$pp" ] && [ -x "$ROOT/runtime/python/$pp/python/bin/python3" ]; then
+        printf '%s\n' "$ROOT/runtime/python/$pp/python/bin/python3"
+        return 0
+    fi
+    for c in python3 python; do
+        if command -v "$c" >/dev/null 2>&1; then printf '%s\n' "$c"; return 0; fi
+    done
+    return 1
+}
+
+if ! PY="$(pick_python)"; then
     echo
-    echo "  Python 3 was not found on this computer."
-    echo "  Install it (for example: sudo apt install python3) and try again."
+    echo "  No Python found on this computer."
+    echo "  Double-click 'Setup Python' once (downloads a private copy into the"
+    echo "  drive - needs internet), then run this again."
     echo
     read -r -p "Press Enter to close..." _
     exit 1

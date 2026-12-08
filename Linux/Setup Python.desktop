@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Setup Python
+Comment=Download a private Python so HostStick runs without installing one
+Exec=bash -c "d=\\$(dirname %k); d=\\${d#file://}; cd \\$d && exec ./setup-python.sh"
+Terminal=true
+Icon=system-software-install
+Categories=Game;

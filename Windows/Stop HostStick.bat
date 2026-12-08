@@ -7,8 +7,11 @@ cd /d "%~dp0.."
 set "ROOT=%CD%"
 
 set "PY="
-where py >nul 2>nul
-if not errorlevel 1 set "PY=py -3"
+if exist "%ROOT%\runtime\python\windows-x64\python\python.exe" set PY="%ROOT%\runtime\python\windows-x64\python\python.exe"
+if not defined PY (
+  where py >nul 2>nul
+  if not errorlevel 1 set "PY=py -3"
+)
 if not defined PY (
   where python >nul 2>nul
   if not errorlevel 1 set "PY=python"
@@ -29,8 +32,8 @@ exit /b 0
 
 :nopython
 echo.
-echo   Python 3 was not found on this computer.
-echo   HostStick needs Python 3 to run.
+echo   HostStick needs Python 3, which this computer does not have.
+echo   Double-click "Setup Python.bat" once, then try again.
 echo.
 pause
 exit /b 1
