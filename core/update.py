@@ -31,7 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # The running HostStick version.
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 # HostStick's public repository — the panel's update button reads its Releases.
 GITHUB_REPO = "dancrafthero/HostStick"
