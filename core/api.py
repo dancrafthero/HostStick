@@ -336,6 +336,23 @@ class HostStickAPI:
     def relay_log(self):
         return {"log": self.relay.agent_log_tail(80)}
 
+    def _sync_relay_tunnels(self):
+        """Push the current tunnel set to a live agent after a server change.
+
+        Called when a server is created or deleted so the relay publishes or
+        withdraws its public port without a manual reconnect. Silently no-ops
+        when no relay link is active.
+        """
+        try:
+            if not self.relay.agent_running():
+                return
+            cfg = self.relay.config()
+            if not (cfg.get("enabled") and cfg.get("relay_host")):
+                return
+            self.relay.update_tunnels(self._relay_tunnels())
+        except Exception:
+            pass
+
     def set_remote_password(self, data):
         try:
             self.panel_auth.set_password(str((data or {}).get("password", "")))
@@ -616,6 +633,9 @@ class HostStickAPI:
                     self.set_type_settings(server.name, settings_store)
                 except Exception:
                     pass
+
+        # Publish the new server's relay port without a manual reconnect.
+        self._sync_relay_tunnels()
 
         return self._json_safe(server)
 
@@ -975,9 +995,12 @@ class HostStickAPI:
         return {"success": True, "removed": True}
 
     def delete_server(self, name):
-        return self._json_safe(
+        result = self._json_safe(
             self.controller.delete(name)
         )
+        # Withdraw the deleted server's relay port without a manual reconnect.
+        self._sync_relay_tunnels()
+        return result
 
     # ---------------------------------------------------------
     # Console

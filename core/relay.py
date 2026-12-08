@@ -227,7 +227,11 @@ class RelayService:
         }
         self.runtime_dir.mkdir(parents=True, exist_ok=True)
         path = self._agent_config_path()
-        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        # Write atomically: the running agent watches this file and must never
+        # read a half-written config.
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, path)
         try:
             os.chmod(path, 0o600)
         except OSError:
@@ -526,6 +530,44 @@ class RelayService:
             self.write_config({"enabled": False})
         return {"success": True, "status": self.status()}
 
+    def update_tunnels(self, tunnels):
+        """Tell a running agent that its tunnel set changed.
+
+        Rewrites the agent's config file (the agent watches it and pushes the
+        new set to the relay over the live connection) and nudges it with a
+        best-effort reload ping. Called when a server is created or deleted so
+        the relay publishes/withdraws its public port without a reconnect.
+        Returns ``updated=False`` (without error) when no relay link is active.
+        """
+        cfg = self.config()
+        if not (cfg.get("enabled") and cfg.get("relay_host")):
+            return {"success": False, "updated": False, "error": "relay not configured"}
+        if not self.agent_running():
+            return {"success": False, "updated": False, "error": "agent not running"}
+        try:
+            self._write_agent_config(tunnels or [])
+        except OSError as error:
+            return {"success": False, "updated": False, "error": f"could not write agent config: {error}"}
+        self._ping_reload()
+        return {"success": True, "updated": True}
+
+    def _ping_reload(self):
+        """Best-effort nudge to the agent to re-read its config immediately.
+
+        The agent also watches its config file, so a missed ping still gets
+        picked up within a couple of seconds.
+        """
+        try:
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{AGENT_CONTROL_PORT}/reload",
+                data=b"{}",
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=3):
+                pass
+        except (urllib.error.URLError, OSError, ValueError):
+            pass
+
     def dev_unlock(self, code):
         if str(code or "").strip() != DEV_UNLOCK_CODE:
             return {"success": False, "error": "Invalid developer code."}
@@ -562,7 +604,7 @@ class RelayService:
         )
 
 
-_AGENT_VERSION = "0.1.0"
+_AGENT_VERSION = "0.2.0"
 
 
 def _pid_alive(pid):
