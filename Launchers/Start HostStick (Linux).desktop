@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Version=1.0
-Name=Start HostStick (Linux)
-Comment=Start the HostStick panel and servers
-Exec=bash -c "d=\\$(dirname %k); d=\\${d#file://}; cd \\$d/../tools && exec ./start-hoststick.sh"
-Terminal=true
-Icon=applications-games
-Categories=Game;

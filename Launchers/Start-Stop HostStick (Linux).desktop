@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Start-Stop HostStick (Linux)
+Comment=Start HostStick, or stop it if it is already running
+Exec=bash -c "d=\\$(dirname %k); d=\\${d#file://}; cd \\$d/../tools && exec ./start-stop-hoststick.sh"
+Terminal=true
+Icon=applications-games
+Categories=Game;

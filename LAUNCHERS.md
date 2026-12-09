@@ -1,64 +1,53 @@
 # HostStick launchers
 
-These folders hold **double-clickable** launchers for each desktop, so you do
-not have to run a `.py` file from a terminal (which Windows and some Linux
-desktops refuse to launch by double-click).
+Everything you double-click is in **one folder — `Launchers/`** — one file per
+system:
 
-| Folder     | Files                                                                                 |
-|------------|---------------------------------------------------------------------------------------|
-| `Windows/` | `Start HostStick.bat`, `Stop HostStick.bat`, `HostStick Tasks.bat`, `Setup Python.bat`  |
-| `Linux/`   | `Start / Stop / HostStick Tasks / Setup Python .desktop` (+ the `.sh` scripts they call) |
-| `macOS/`   | `Start / Stop / HostStick Tasks / Setup Python .command`                               |
+| System  | Launcher                                |
+|---------|-----------------------------------------|
+| Windows | `Start-Stop HostStick (Windows).bat`    |
+| Linux   | `Start-Stop HostStick (Linux).desktop`  |
+| macOS   | `Start-Stop HostStick (macOS).command`  |
 
-Each set does the same things:
+Double-click yours and it does the sensible thing automatically:
 
-- **Start** — starts the HostStick panel (games keep their saved state).
-- **Stop** — saves and stops all running servers, then stops the panel.
-- **Tasks** — shows the commands and lets you run one (`status`,
-  `start --port 64002`, `list`, …).
-- **Setup Python** — downloads a private Python into the drive (see below).
+- **HostStick is stopped** → it starts the panel.
+- **HostStick is running** → it saves and stops every server, then stops the panel.
 
-The launchers are thin wrappers around `hoststick.py` in the HostStick folder
-(one level up), which is also the full command-line tool.
+(So a single file both starts and stops — no separate Start/Stop to pick between.)
+Windows uses `.bat` (Windows usually refuses to run a `.py` by double-click);
+macOS `.command` opens Terminal.
+
+Extra launchers and the helper scripts live in **`tools/`**:
+
+- **`Setup Python (…)`** — downloads a private Python into the drive. Only
+  needed on a computer with **no** Python; needs internet once.
+- **`HostStick Tasks (…)`** — shows the commands and lets you run one
+  (`status`, `start --port 64002`, `list`, `stop`, …).
+- `start-stop-hoststick.sh` — the script the Linux/macOS launchers call.
+- `fetch-python.sh` / `fetch-python.ps1` — the Python downloader itself.
 
 ## Python (bundled-first)
 
-HostStick is a Python 3 app. Its launchers **prefer the Python bundled on the
+HostStick is a Python 3 app but its launchers **prefer the Python bundled on the
 drive** (`runtime/python/<platform>/`, exactly like the bundled Java) and fall
-back to a **system Python 3** if that is missing. So:
-
-- A machine that already has Python 3 → the launchers just work.
-- A machine with **no** Python → double-click **Setup Python** once. It
-  downloads a self-contained Python (python-build-standalone) into
-  `runtime/python/<platform>/`; every launcher then uses it. No install, no
-  admin, needs internet once.
+back to a **system Python 3**. So a computer that already has Python 3 just
+works; a computer with **no** Python runs **Setup Python** once. No install, no
+admin, needs internet once.
 
 To make one drive work on **any** OS, run `tools/fetch-python.sh --all`
-(Linux/macOS) once — it fetches Windows, Linux (x64 + arm64) and macOS
-(x64 + arm64) into `runtime/python/`.
+(Linux/macOS) once — it fetches Windows, Linux (x64 + arm64) and macOS (x64 +
+arm64) into `runtime/python/`. `runtime/` is not part of the released code and is
+preserved across updates.
 
-Fetched interpreters live under `runtime/`, which is not part of the released
-code and is preserved across updates.
+## Platform notes
 
-## Notes per platform
+- **Windows** — double-click `Launchers/Start-Stop HostStick (Windows).bat`.
+- **Linux** — double-click `Launchers/Start-Stop HostStick (Linux).desktop`. If a
+  desktop refuses to launch it, right-click → **Run** (the first time it may ask
+  you to allow it), or run `tools/start-stop-hoststick.sh` in a terminal.
+- **macOS** — double-click `Launchers/Start-Stop HostStick (macOS).command`. If
+  macOS blocks it, right-click → **Open** once.
 
-**Windows** — double-click `Start HostStick.bat` (Windows usually refuses to run
-`.py` files by double-click). It uses the bundled Python, else `py -3` →
-`python` → `python3`. `Setup Python.bat` downloads via PowerShell.
-
-**Linux** — double-click `Start HostStick.desktop`. On some desktops the first
-launch asks you to **"Allow Launching"**; if double-clicking does nothing,
-right-click the file and choose **Run**, or use the `.sh` scripts:
-
-```
-./start-hoststick.sh
-./stop-hoststick.sh
-./hoststick-tasks.sh
-./setup-python.sh
-```
-
-**macOS** — double-click `Start HostStick.command` (opens Terminal). If macOS
-refuses to run it, right-click and choose **Open** once.
-
-> The panel address is `http://127.0.0.1:64001` (and `http://<this-computer-ip>:64001`
+> Panel address: `http://127.0.0.1:64001` (and `http://<this-computer-ip>:64001`
 > from another device on the same network).

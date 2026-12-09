@@ -878,6 +878,25 @@ def command_restart(args):
     return _command_restart_server(args)
 
 
+def command_toggle(args):
+    """Start HostStick if it is stopped, or stop it if it is running.
+
+    A single double-click launcher cannot know which it should do, so this
+    checks the panel state and does the opposite. Stopping also saves and stops
+    every running server.
+    """
+
+    if launcher.read_panel_state() is not None:
+        return launcher.stop()
+
+    return launcher.start(
+        host="0.0.0.0",
+        port=64001,
+        servers=False,
+        foreground=False,
+        keep_servers=False,
+    )
+
 
 def build_parser():
 
@@ -1077,6 +1096,16 @@ def build_parser():
 
     restart.set_defaults(
         function=command_restart
+    )
+
+    toggle = subparsers.add_parser(
+        "toggle",
+        aliases=["start-or-stop"],
+        help="Start HostStick if it is stopped, or stop it if it is running.",
+    )
+
+    toggle.set_defaults(
+        function=command_toggle
     )
 
     logs = subparsers.add_parser(

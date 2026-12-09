@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# HostStick - START (shared by the Linux ".desktop" and the macOS ".command").
+# HostStick - START OR STOP (shared by the Linux ".desktop" and macOS ".command").
 #
-# Wrapper over `hoststick.py start`. Prefers the Python bundled on the drive
-# (runtime/python), then a system Python 3. Extra options pass through, e.g.
-#   ./start-hoststick.sh --port 64002
+# Runs `hoststick.py toggle`, which starts HostStick if it is stopped or stops
+# it (saving servers) if it is running. Prefers the Python bundled on the drive
+# (runtime/python), then a system Python 3.
 set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -43,12 +43,7 @@ if ! PY="$(pick_python)"; then
     exit 1
 fi
 
-"$PY" "$ROOT/hoststick.py" start "$@"
+"$PY" "$ROOT/hoststick.py" toggle "$@"
 
 echo
-echo "  HostStick panel:  http://127.0.0.1:64001"
-echo "  On your network:  http://<this-computer-ip>:64001"
-echo
-echo "  To stop it later, use the matching 'Stop HostStick' launcher."
-echo
-read -r -p "Press Enter to close this window (HostStick keeps running)..." _
+read -r -p "Press Enter to close this window..." _

@@ -66,32 +66,23 @@ Start HostStick, then open the panel in your browser at
 **`http://127.0.0.1:64001`**. (Your phone or another computer on the same
 Wi-Fi can use `http://<this-computer-ip>:64001`.)
 
-The easiest way is the **double-click launcher for your system** — open the
-matching folder, or see [`LAUNCHERS.md`](LAUNCHERS.md). Each folder has a
-**Start**, a **Stop**, a **Tasks** and a **Setup Python** launcher:
+Everything you double-click lives in **one folder — `Launchers/`** — one file
+per system ([`LAUNCHERS.md`](LAUNCHERS.md)):
 
-**Windows**
-- Double-click **`Windows/Start HostStick.bat`** (Windows refuses to run `.py`
-  files by double-click, so use the `.bat`).
-- To stop, double-click **`Windows/Stop HostStick.bat`**.
+| System  | Launcher                                |
+|---------|-----------------------------------------|
+| Windows | `Start-Stop HostStick (Windows).bat`    |
+| Linux   | `Start-Stop HostStick (Linux).desktop`  |
+| macOS   | `Start-Stop HostStick (macOS).command`  |
 
-**macOS**
-- Double-click **`macOS/Start HostStick.command`**.
-- To stop, double-click **`macOS/Stop HostStick.command`**.
-
-**Linux**
-- Double-click **`Linux/Start HostStick.desktop`** — if it won't run, right-click
-  it and choose **Run**, or run `Linux/start-hoststick.sh` in a terminal.
-- To stop, double-click **`Linux/Stop HostStick.desktop`** (or
-  `Linux/stop-hoststick.sh`).
+Double-click yours: it **starts** HostStick if it is stopped, or **stops** it
+(saving your worlds first) if it is running. (Linux: if a `.desktop` won't run,
+right-click it and choose **Run**.)
 
 HostStick is a Python 3 app but needs **no Python install**: the launchers use
 the Python **bundled on the drive** (`runtime/python/`), or a system Python 3 if
-present. If a computer has neither, double-click **Setup Python** once (needs
-internet) to download a private Python into the drive.
-
-There are also plain **`Start HostStick.py`** / **`Stop HostStick.py`** launchers
-next to this file, for any system where double-clicking a `.py` works.
+present. If a computer has neither, run **`tools/Setup Python …`** once (needs
+internet). Advanced commands (`status`, a custom port, `list`) are in `tools/`.
 
 The start files only open the panel — they do **not** open a browser for you,
 and you can close their window (HostStick keeps running).
@@ -139,9 +130,8 @@ Nothing is downloaded until you ask for it.
 |------|------------|
 | `api.py` | panel entry point |
 | `hoststick.py` | command-line entry point |
-| `Windows/`, `Linux/`, `macOS/` | double-click start/stop/tasks/setup launchers ([`LAUNCHERS.md`](LAUNCHERS.md)) |
-| `tools/` | `fetch-python.sh` / `fetch-python.ps1` (bundled-Python downloader) |
-| `Start HostStick.py`, `Stop HostStick.py` | plain `.py` launchers (where `.py` double-click works) |
+| `Launchers/` | the three double-click launchers, one per OS ([`LAUNCHERS.md`](LAUNCHERS.md)) |
+| `tools/` | extra launchers (Setup Python, Tasks) + helper scripts |
 | `panel/` | the web panel (HTML/CSS/JS) |
 | `core/` | server management, panel API, relay client |
 | `bin/` | the relay tunnel agent (client side) |
