@@ -34,6 +34,7 @@ Extra launchers and helper scripts live in **`tools/`**:
 - `start-stop-hoststick.sh` — the toggle script the launchers call.
 - `launcher/` — the Go source for the Linux launcher.
 - `fetch-python.sh` / `fetch-python.ps1` — the Python downloader.
+- `fetch-java.sh` / `fetch-java.ps1` — the Java (JRE) downloader (`runtime/java/`).
 
 ## Python (bundled-first)
 
