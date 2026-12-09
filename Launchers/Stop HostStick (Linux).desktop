@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Stop HostStick
+Name=Stop HostStick (Linux)
 Comment=Save and stop all servers, then stop the HostStick panel
-Exec=bash -c "d=\\$(dirname %k); d=\\${d#file://}; cd \\$d && exec ./stop-hoststick.sh"
+Exec=bash -c "d=\\$(dirname %k); d=\\${d#file://}; cd \\$d/../tools && exec ./stop-hoststick.sh"
 Terminal=true
 Icon=application-exit
 Categories=Game;

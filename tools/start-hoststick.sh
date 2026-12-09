@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# HostStick - START (Linux).
+# HostStick - START (shared by the Linux ".desktop" and the macOS ".command").
 #
-# Double-click this file (choose "Run"), or run it in a terminal:
-#     ./start-hoststick.sh
-#
-# Extra options are passed straight through, for example:
-#     ./start-hoststick.sh --port 64002
+# Wrapper over `hoststick.py start`. Prefers the Python bundled on the drive
+# (runtime/python), then a system Python 3. Extra options pass through, e.g.
+#   ./start-hoststick.sh --port 64002
 set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$HERE/.." && pwd)"
+ROOT="$HERE"
+while [ "$ROOT" != "/" ] && [ ! -f "$ROOT/hoststick.py" ]; do ROOT="$(dirname "$ROOT")"; done
+if [ ! -f "$ROOT/hoststick.py" ]; then
+    echo "  Could not find the HostStick folder next to this launcher."
+    read -r -p "Press Enter to close..." _
+    exit 1
+fi
 
 pick_python() {
     local pp="" c
@@ -32,8 +36,8 @@ pick_python() {
 if ! PY="$(pick_python)"; then
     echo
     echo "  No Python found on this computer."
-    echo "  Double-click 'Setup Python' once (downloads a private copy into the"
-    echo "  drive - needs internet), then run this again."
+    echo "  Run the 'Setup Python' launcher (in the tools folder) once, then"
+    echo "  try again. It downloads a private copy into the drive."
     echo
     read -r -p "Press Enter to close..." _
     exit 1
@@ -45,6 +49,6 @@ echo
 echo "  HostStick panel:  http://127.0.0.1:64001"
 echo "  On your network:  http://<this-computer-ip>:64001"
 echo
-echo "  To stop it later, run 'Stop HostStick'."
+echo "  To stop it later, use the matching 'Stop HostStick' launcher."
 echo
 read -r -p "Press Enter to close this window (HostStick keeps running)..." _

@@ -18,7 +18,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo   Done. Now double-click "Start HostStick.bat".
+echo   Done. Now use "Start HostStick (Windows).bat" in the Launchers folder.
 echo.
 pause
 exit /b 0

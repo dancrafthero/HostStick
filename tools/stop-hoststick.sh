@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
-# HostStick - STOP (Linux).
+# HostStick - STOP (shared by the Linux ".desktop" and the macOS ".command").
 #
-# Double-click this file (choose "Run"), or run it in a terminal.
-# This saves and stops every running server, then stops the panel.
+# Saves and stops every running server, then stops the panel.
 set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$HERE/.." && pwd)"
+ROOT="$HERE"
+while [ "$ROOT" != "/" ] && [ ! -f "$ROOT/hoststick.py" ]; do ROOT="$(dirname "$ROOT")"; done
+if [ ! -f "$ROOT/hoststick.py" ]; then
+    echo "  Could not find the HostStick folder next to this launcher."
+    read -r -p "Press Enter to close..." _
+    exit 1
+fi
 
 pick_python() {
     local pp="" c

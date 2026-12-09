@@ -1,8 +1,8 @@
 @echo off
 setlocal enableextensions
-title HostStick - Tasks
+title HostStick - Stop
 
-rem This file lives in the "Windows" folder; the HostStick folder is one level up.
+rem The HostStick folder is one level up from "Launchers".
 cd /d "%~dp0.."
 set "ROOT=%CD%"
 
@@ -22,22 +22,10 @@ if not defined PY (
 )
 if not defined PY goto nopython
 
-%PY% "%ROOT%\hoststick.py" --help
+echo Stopping HostStick (saving worlds)...
+%PY% "%ROOT%\hoststick.py" stop %*
 echo.
-echo   ------------------------------------------------------------
-echo    Type a HostStick command and press Enter. Examples:
-echo      status
-echo      start --port 64002
-echo      list
-echo      stop
-echo    Leave it blank and press Enter to close.
-echo   ------------------------------------------------------------
-echo.
-set "CMD="
-set /p "CMD=HostStick> "
-if not defined CMD exit /b 0
-echo.
-%PY% "%ROOT%\hoststick.py" %CMD%
+echo   HostStick stopped.
 echo.
 pause
 exit /b 0
@@ -45,7 +33,7 @@ exit /b 0
 :nopython
 echo.
 echo   HostStick needs Python 3, which this computer does not have.
-echo   Double-click "Setup Python.bat" once, then try again.
+echo   Run "Setup Python (Windows).bat" in the tools folder once, then try again.
 echo.
 pause
 exit /b 1

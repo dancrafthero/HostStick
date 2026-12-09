@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=HostStick Tasks
+Name=HostStick Tasks (Linux)
 Comment=HostStick status, custom port, server list and other advanced tasks
 Exec=bash -c "d=\\$(dirname %k); d=\\${d#file://}; cd \\$d && exec ./hoststick-tasks.sh"
 Terminal=true

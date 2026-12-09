@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
-# HostStick - TASKS (Linux).
+# HostStick - TASKS (shared by the Linux ".desktop" and the macOS ".command").
 #
-# Double-click this file (choose "Run"), or run it in a terminal.
-# Shows the available commands, then lets you run one (status, start on a
+# Shows the available commands and lets you run one (status, start on a
 # different port, list servers, logs, ...).
 set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$HERE/.." && pwd)"
+ROOT="$HERE"
+while [ "$ROOT" != "/" ] && [ ! -f "$ROOT/hoststick.py" ]; do ROOT="$(dirname "$ROOT")"; done
+if [ ! -f "$ROOT/hoststick.py" ]; then
+    echo "  Could not find the HostStick folder next to this launcher."
+    read -r -p "Press Enter to close..." _
+    exit 1
+fi
 
 pick_python() {
     local pp="" c

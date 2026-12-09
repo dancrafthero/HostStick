@@ -1,13 +1,11 @@
 @echo off
 setlocal enableextensions
-title HostStick - Start
+title HostStick - Tasks
 
-rem This file lives in the "Windows" folder; the HostStick folder is one level up.
+rem Advanced HostStick commands (status, custom port, server list, ...).
 cd /d "%~dp0.."
 set "ROOT=%CD%"
 
-rem Prefer the Python bundled on the drive (runtime\python); otherwise a system
-rem one ("py -3" from the Python Launcher is preferred).
 set "PY="
 if exist "%ROOT%\runtime\python\windows-x64\python\python.exe" set PY="%ROOT%\runtime\python\windows-x64\python\python.exe"
 if not defined PY (
@@ -24,13 +22,22 @@ if not defined PY (
 )
 if not defined PY goto nopython
 
-echo Starting HostStick...
-%PY% "%ROOT%\hoststick.py" start %*
+%PY% "%ROOT%\hoststick.py" --help
 echo.
-echo   HostStick panel:  http://127.0.0.1:64001
-echo   On your network:  http://YOUR-COMPUTER-IP:64001
+echo   ------------------------------------------------------------
+echo    Type a HostStick command and press Enter. Examples:
+echo      status
+echo      start --port 64002
+echo      list
+echo      stop
+echo    Leave it blank and press Enter to close.
+echo   ------------------------------------------------------------
 echo.
-echo   To stop it later, double-click "Stop HostStick.bat".
+set "CMD="
+set /p "CMD=HostStick> "
+if not defined CMD exit /b 0
+echo.
+%PY% "%ROOT%\hoststick.py" %CMD%
 echo.
 pause
 exit /b 0
@@ -38,8 +45,7 @@ exit /b 0
 :nopython
 echo.
 echo   HostStick needs Python 3, which this computer does not have.
-echo   Double-click "Setup Python.bat" once to download a private copy into
-echo   the drive (no install - needs internet), then run this again.
+echo   Run "Setup Python (Windows).bat" once, then try again.
 echo.
 pause
 exit /b 1
