@@ -69,15 +69,18 @@ Wi-Fi can use `http://<this-computer-ip>:64001`.)
 Everything you double-click lives in **one folder — `LAUNCHERS/`** — one file
 per system ([`LAUNCHERS.md`](LAUNCHERS.md)):
 
-| System  | Launcher                                |
-|---------|-----------------------------------------|
-| Windows | `Start-Stop HostStick (Windows).bat`    |
-| Linux   | `Start-Stop HostStick (Linux).desktop`  |
-| macOS   | `Start-Stop HostStick (macOS).command`  |
+| System        | Launcher                                |
+|---------------|-----------------------------------------||
+| Windows       | `Start-Stop HostStick (Windows).bat`    |
+| Linux (x64)   | `Start-Stop HostStick (Linux x64)`      |
+| Linux (arm64) | `Start-Stop HostStick (Linux arm64)`    |
+| macOS         | `Start-Stop HostStick (macOS).command`  |
 
 Double-click yours: it **starts** HostStick if it is stopped, or **stops** it
-(saving your worlds first) if it is running. (Linux: if a `.desktop` won't run,
-right-click it and choose **Run**.)
+(saving your worlds first) if it is running. On Linux pick **x64** for a normal
+PC or **arm64** for ARM; it's a native program because Linux file managers only
+run an executable on double-click (scripts and `.desktop` files just open in an
+editor).
 
 HostStick is a Python 3 app but needs **no Python install**: the launchers use
 the Python **bundled on the drive** (`runtime/python/`), or a system Python 3 if

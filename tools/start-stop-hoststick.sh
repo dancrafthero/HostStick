@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# HostStick - START OR STOP (shared by the Linux ".desktop" and macOS ".command").
+# HostStick - START OR STOP (Linux/macOS launcher target).
 #
-# Runs `hoststick.py toggle`, which starts HostStick if it is stopped or stops
-# it (saving servers) if it is running. Prefers the Python bundled on the drive
+# Runs `hoststick.py toggle`: starts HostStick if it is stopped, or stops it
+# (saving servers) if it is running. Prefers the Python bundled on the drive
 # (runtime/python), then a system Python 3.
+#
+# Called by the native Linux launcher (in a terminal) and by the macOS
+# ".command". Also works when run by hand.
 set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -11,7 +14,7 @@ ROOT="$HERE"
 while [ "$ROOT" != "/" ] && [ ! -f "$ROOT/hoststick.py" ]; do ROOT="$(dirname "$ROOT")"; done
 if [ ! -f "$ROOT/hoststick.py" ]; then
     echo "  Could not find the HostStick folder next to this launcher."
-    read -r -p "Press Enter to close..." _
+    [ -t 0 ] && read -r -p "Press Enter to close..." _
     exit 1
 fi
 
@@ -34,16 +37,26 @@ pick_python() {
 }
 
 if ! PY="$(pick_python)"; then
-    echo
     echo "  No Python found on this computer."
-    echo "  Run the 'Setup Python' launcher (in the tools folder) once, then"
-    echo "  try again. It downloads a private copy into the drive."
-    echo
-    read -r -p "Press Enter to close..." _
+    echo "  Run the 'Setup Python' launcher (in the tools folder) once, then try again."
+    [ -t 0 ] && read -r -p "Press Enter to close..." _
     exit 1
 fi
 
 "$PY" "$ROOT/hoststick.py" toggle "$@"
 
+# Tell the user what happened (works in a terminal and headless).
+if "$PY" "$ROOT/hoststick.py" status 2>/dev/null | grep -qi 'running'; then
+    MSG="HostStick is running - open http://127.0.0.1:64001"
+else
+    MSG="HostStick stopped"
+fi
+if command -v notify-send >/dev/null 2>&1; then
+    notify-send "HostStick" "$MSG" 2>/dev/null || true
+fi
 echo
-read -r -p "Press Enter to close this window..." _
+echo "  $MSG"
+echo
+if [ -t 0 ]; then
+    read -r -p "Press Enter to close this window..." _
+fi

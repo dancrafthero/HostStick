@@ -1,31 +1,39 @@
 # HostStick launchers
 
-Everything you double-click is in **one folder — `LAUNCHERS/`** — one file per
-system:
+Everything you double-click is in **one folder — `LAUNCHERS/`**:
 
-| System  | Launcher                                |
-|---------|-----------------------------------------|
-| Windows | `Start-Stop HostStick (Windows).bat`    |
-| Linux   | `Start-Stop HostStick (Linux).desktop`  |
-| macOS   | `Start-Stop HostStick (macOS).command`  |
+| System        | Launcher                                |
+|---------------|-----------------------------------------|
+| Windows       | `Start-Stop HostStick (Windows).bat`    |
+| Linux (x64)   | `Start-Stop HostStick (Linux x64)`      |
+| Linux (arm64) | `Start-Stop HostStick (Linux arm64)`    |
+| macOS         | `Start-Stop HostStick (macOS).command`  |
 
 Double-click yours and it does the sensible thing automatically:
 
 - **HostStick is stopped** → it starts the panel.
 - **HostStick is running** → it saves and stops every server, then stops the panel.
 
-(So a single file both starts and stops — no separate Start/Stop to pick between.)
-Windows uses `.bat` (Windows usually refuses to run a `.py` by double-click);
-macOS `.command` opens Terminal.
+### Why the Linux launcher has no extension
+Linux file managers **run an executable** on double-click, but open *scripts* and
+`.desktop` files in a **text editor** — which is why a `.desktop` launcher does
+nothing in COSMIC / GNOME Files. A small native program is the one form that
+double-clicks on almost every Linux desktop and file explorer (GNOME, KDE, XFCE,
+COSMIC, …). It opens a terminal, runs the toggle, and shows a notification.
 
-Extra launchers and the helper scripts live in **`tools/`**:
+Pick **`Linux x64`** for ordinary PCs, **`Linux arm64`** for ARM machines
+(e.g. a Raspberry Pi). `tools/Start-Stop HostStick (Linux).desktop` is kept as a
+fallback for desktops that prefer a `.desktop`.
+
+Extra launchers and helper scripts live in **`tools/`**:
 
 - **`Setup Python (…)`** — downloads a private Python into the drive. Only
   needed on a computer with **no** Python; needs internet once.
 - **`HostStick Tasks (…)`** — shows the commands and lets you run one
   (`status`, `start --port 64002`, `list`, `stop`, …).
-- `start-stop-hoststick.sh` — the script the Linux/macOS launchers call.
-- `fetch-python.sh` / `fetch-python.ps1` — the Python downloader itself.
+- `start-stop-hoststick.sh` — the toggle script the launchers call.
+- `launcher/` — the Go source for the Linux launcher.
+- `fetch-python.sh` / `fetch-python.ps1` — the Python downloader.
 
 ## Python (bundled-first)
 
@@ -43,9 +51,9 @@ preserved across updates.
 ## Platform notes
 
 - **Windows** — double-click `LAUNCHERS/Start-Stop HostStick (Windows).bat`.
-- **Linux** — double-click `LAUNCHERS/Start-Stop HostStick (Linux).desktop`. If a
-  desktop refuses to launch it, right-click → **Run** (the first time it may ask
-  you to allow it), or run `tools/start-stop-hoststick.sh` in a terminal.
+- **Linux** — double-click `LAUNCHERS/Start-Stop HostStick (Linux x64)` (or
+  `arm64`). If a file manager asks whether to run it, choose **Run**. Fallback:
+  `bash tools/start-stop-hoststick.sh` in a terminal.
 - **macOS** — double-click `LAUNCHERS/Start-Stop HostStick (macOS).command`. If
   macOS blocks it, right-click → **Open** once.
 
