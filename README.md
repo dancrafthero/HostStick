@@ -66,7 +66,7 @@ Start HostStick, then open the panel in your browser at
 **`http://127.0.0.1:64001`**. (Your phone or another computer on the same
 Wi-Fi can use `http://<this-computer-ip>:64001`.)
 
-Everything you double-click lives in **one folder — `Launchers/`** — one file
+Everything you double-click lives in **one folder — `LAUNCHERS/`** — one file
 per system ([`LAUNCHERS.md`](LAUNCHERS.md)):
 
 | System  | Launcher                                |
@@ -130,7 +130,7 @@ Nothing is downloaded until you ask for it.
 |------|------------|
 | `api.py` | panel entry point |
 | `hoststick.py` | command-line entry point |
-| `Launchers/` | the three double-click launchers, one per OS ([`LAUNCHERS.md`](LAUNCHERS.md)) |
+| `LAUNCHERS/` | the three double-click launchers, one per OS ([`LAUNCHERS.md`](LAUNCHERS.md)) |
 | `tools/` | extra launchers (Setup Python, Tasks) + helper scripts |
 | `panel/` | the web panel (HTML/CSS/JS) |
 | `core/` | server management, panel API, relay client |

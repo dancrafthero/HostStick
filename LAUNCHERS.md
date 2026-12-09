@@ -1,6 +1,6 @@
 # HostStick launchers
 
-Everything you double-click is in **one folder — `Launchers/`** — one file per
+Everything you double-click is in **one folder — `LAUNCHERS/`** — one file per
 system:
 
 | System  | Launcher                                |
@@ -42,11 +42,11 @@ preserved across updates.
 
 ## Platform notes
 
-- **Windows** — double-click `Launchers/Start-Stop HostStick (Windows).bat`.
-- **Linux** — double-click `Launchers/Start-Stop HostStick (Linux).desktop`. If a
+- **Windows** — double-click `LAUNCHERS/Start-Stop HostStick (Windows).bat`.
+- **Linux** — double-click `LAUNCHERS/Start-Stop HostStick (Linux).desktop`. If a
   desktop refuses to launch it, right-click → **Run** (the first time it may ask
   you to allow it), or run `tools/start-stop-hoststick.sh` in a terminal.
-- **macOS** — double-click `Launchers/Start-Stop HostStick (macOS).command`. If
+- **macOS** — double-click `LAUNCHERS/Start-Stop HostStick (macOS).command`. If
   macOS blocks it, right-click → **Open** once.
 
 > Panel address: `http://127.0.0.1:64001` (and `http://<this-computer-ip>:64001`

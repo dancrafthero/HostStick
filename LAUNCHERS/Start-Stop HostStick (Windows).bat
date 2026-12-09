@@ -3,7 +3,7 @@ setlocal enableextensions
 title HostStick
 
 rem Starts HostStick if it is stopped, or stops it if it is running.
-rem The HostStick folder is one level up from "Launchers".
+rem The HostStick folder is one level up from "LAUNCHERS".
 cd /d "%~dp0.."
 set "ROOT=%CD%"
 
