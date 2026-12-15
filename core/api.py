@@ -160,6 +160,59 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 64001
 
 
+# Panel preferences live on the drive, not in the browser, so "the tutorial
+# has been seen" is a once-ever, whole-host fact rather than one per IP the
+# panel happens to be opened on.
+PANEL_PREFS_FILE = ROOT / "config" / "panel-prefs.json"
+
+DEFAULT_PANEL_PREFS = {
+    "tutorial_seen": False,
+}
+
+
+def read_panel_prefs():
+    prefs = dict(DEFAULT_PANEL_PREFS)
+
+    try:
+        stored = json.loads(
+            PANEL_PREFS_FILE.read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError):
+        stored = {}
+
+    if isinstance(stored, dict):
+        prefs.update(stored)
+
+    return prefs
+
+
+def write_panel_prefs(updates):
+    prefs = read_panel_prefs()
+
+    if isinstance(updates, dict):
+        prefs.update(updates)
+
+    try:
+        PANEL_PREFS_FILE.parent.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        temporary = PANEL_PREFS_FILE.with_name(
+            PANEL_PREFS_FILE.name + ".tmp"
+        )
+        temporary.write_text(
+            json.dumps(prefs, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(temporary, PANEL_PREFS_FILE)
+
+    except OSError:
+        pass
+
+    return prefs
+
+
 class HostStickAPI:
 
     def __init__(self):
@@ -1009,6 +1062,30 @@ class HostStickAPI:
         # Keep the relay's published tunnel names in step with the rename.
         self._sync_relay_tunnels()
         return result
+
+    # ---------------------------------------------------------
+    # Panel preferences (tutorial seen, etc.)
+    # ---------------------------------------------------------
+
+    def get_panel_prefs(self):
+        prefs = read_panel_prefs()
+
+        return {
+            "tutorial_seen": bool(prefs.get("tutorial_seen", False)),
+        }
+
+    def set_panel_prefs(self, data):
+        data = data or {}
+        updates = {}
+
+        if "tutorial_seen" in data:
+            updates["tutorial_seen"] = bool(data.get("tutorial_seen"))
+
+        prefs = write_panel_prefs(updates)
+
+        return {
+            "tutorial_seen": bool(prefs.get("tutorial_seen", False)),
+        }
 
     # ---------------------------------------------------------
     # Console
@@ -2031,6 +2108,10 @@ class HostStickAPI:
                         self.send_json(api.get_games())
                         return
 
+                    if path == "/api/prefs":
+                        self.send_json(api.get_panel_prefs())
+                        return
+
                     parts = self.server_route(path)
 
                     if parts is not None:
@@ -2433,6 +2514,10 @@ class HostStickAPI:
 
                     if path == "/api/billing/clear":
                         self.send_json(api.billing_clear())
+                        return
+
+                    if path == "/api/prefs":
+                        self.send_json(api.set_panel_prefs(self.read_json()))
                         return
 
                     if path == "/api/billing/server":
