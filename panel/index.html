@@ -211,61 +211,6 @@
                 data-page="/"
             >
 
-                <div class="hero">
-
-                    <div class="hero-copy">
-
-                        <div class="eyebrow">
-                            SERVER MANAGEMENT PLATFORM
-                        </div>
-
-                        <h2>
-                            Your servers.
-                            <span>Your control.</span>
-                        </h2>
-
-                        <p>
-                            Manage Minecraft servers, monitor hardware,
-                            control resources and keep your data backed up
-                            from one portable control panel.
-                        </p>
-
-                        <div class="hero-actions">
-
-                            <button
-                                class="primary-button"
-                                type="button"
-                                id="hero-new-server"
-                            >
-                                + Create Server
-                            </button>
-
-                            <a
-                                href="/servers"
-                                class="secondary-button link-button"
-                            >
-                                View Servers
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                    <div class="hero-orbit">
-
-                        <div class="orbit-ring ring-one"></div>
-                        <div class="orbit-ring ring-two"></div>
-                        <div class="orbit-ring ring-three"></div>
-
-                        <div class="orbit-core">
-                            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M12 7.5h5M12 16.5h5"/></svg>
-                        </div>
-
-                    </div>
-
-                </div>
-
-
                 <!-- SYSTEM METRICS -->
 
                 <div class="section-heading">
@@ -970,6 +915,113 @@
             </div>
 
         </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     FIRST-RUN WELCOME
+     ========================================================= -->
+
+<div
+    id="welcome-backdrop"
+    class="modal-backdrop hidden welcome-backdrop"
+>
+
+    <div class="modal welcome-modal">
+
+        <span class="eyebrow">
+            PORTABLE MINECRAFT
+        </span>
+
+        <h2>
+            Welcome to HostStick
+        </h2>
+
+        <p>
+            HostStick turns this drive into a whole Minecraft server room
+            that fits in your pocket. Nothing is installed on this
+            computer, no account is needed, and it's completely free.
+        </p>
+
+        <ul class="welcome-list">
+            <li>Install any Minecraft version, from Vanilla to Paper, Fabric and Forge.</li>
+            <li>Create, start and customise your own server in a couple of clicks.</li>
+            <li>Add mods and plugins straight from Modrinth.</li>
+            <li>Invite friends on your Wi-Fi — or from anywhere with the relay.</li>
+            <li>Keep it safe with automatic backups and scheduled restarts.</li>
+        </ul>
+
+        <p class="muted">
+            New here? The tour below walks you through your very first
+            server, step by step.
+        </p>
+
+        <div class="modal-actions welcome-actions">
+
+            <button
+                id="welcome-skip"
+                class="secondary-button"
+                type="button"
+            >
+                Skip tutorial
+            </button>
+
+            <button
+                id="welcome-start"
+                class="primary-button"
+                type="button"
+            >
+                Create your first server now →
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     GUIDED TOUR
+     ========================================================= -->
+
+<div
+    id="tour-layer"
+    class="tour-layer hidden"
+>
+
+    <div id="tour-spotlight" class="tour-spotlight"></div>
+
+    <div id="tour-tooltip" class="tour-tooltip" role="dialog" aria-live="polite">
+
+        <div class="tour-step-count" id="tour-step-count"></div>
+
+        <h4 id="tour-title"></h4>
+
+        <p id="tour-text"></p>
+
+        <div class="tour-actions">
+
+            <button
+                id="tour-skip"
+                class="tour-skip"
+                type="button"
+            >
+                Skip tutorial
+            </button>
+
+            <button
+                id="tour-next"
+                class="primary-button"
+                type="button"
+            >
+                Next →
+            </button>
+
+        </div>
 
     </div>
 

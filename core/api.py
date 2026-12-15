@@ -1534,18 +1534,47 @@ class HostStickAPI:
 
             def handle_one_request(self):
                 # A browser that closes/reuses a keep-alive connection can
-                # raise BrokenPipeError/ConnectionResetError mid-response; that
-                # is normal, so swallow it rather than logging a traceback.
+                # raise BrokenPipeError / ConnectionResetError (POSIX) or
+                # ConnectionAbortedError [WinError 10053] (Windows) mid-
+                # response; that is normal, so swallow it rather than logging
+                # a traceback (it used to spam the Windows console).
                 try:
                     BaseHTTPRequestHandler.handle_one_request(self)
-                except (BrokenPipeError, ConnectionResetError):
+                except (
+                    BrokenPipeError,
+                    ConnectionResetError,
+                    ConnectionAbortedError,
+                ):
                     self.close_connection = True
 
             def log_message(self, format, *args):
-                print(
+                line = (
                     "[HostStick HTTP] "
-                    + format % args
+                    + (format % args)
                 )
+
+                try:
+                    print(line)
+
+                except (UnicodeEncodeError, ValueError):
+                    # Windows consoles default to cp1252, which cannot encode
+                    # some characters that turn up in request lines. Logging
+                    # must never take the response down with it: this used to
+                    # raise inside send_error and cascade into a wall of
+                    # tracebacks (and a panel that looked crashed).
+                    try:
+                        print(
+                            line.encode(
+                                "ascii",
+                                "replace",
+                            ).decode("ascii")
+                        )
+
+                    except Exception:
+                        pass
+
+                except Exception:
+                    pass
 
             # -------------------------------------------------
             # Response helpers
@@ -2814,6 +2843,21 @@ def run_server(
 ):
 
     import signal
+
+    # A Windows console defaults to cp1252 (charmap), which cannot encode
+    # every character that can appear in a log line. Force UTF-8 on both
+    # streams so printing a request can never raise UnicodeEncodeError and
+    # kill the handler (the Windows first-launch failure, 2026-12-15).
+    for stream in (sys.stdout, sys.stderr):
+
+        try:
+            stream.reconfigure(
+                encoding="utf-8",
+                errors="replace",
+            )
+
+        except Exception:
+            pass
 
     existing = launcher.read_panel_state()
 

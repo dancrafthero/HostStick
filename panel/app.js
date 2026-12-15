@@ -1407,7 +1407,8 @@ function getStartedHtml() {
 
 async function serverAction(
     name,
-    action
+    action,
+    button = null
 ) {
 
     const lockKey =
@@ -1426,13 +1427,18 @@ async function serverAction(
         lockKey
     );
 
-    try {
+    const labels = {
+        start: "Starting",
+        stop: "Stopping",
+        restart: "Restarting"
+    };
 
-        const labels = {
-            start: "Starting",
-            stop: "Stopping",
-            restart: "Restarting"
-        };
+    setButtonBusy(
+        button,
+        `${labels[action] || "Working"}\u2026`
+    );
+
+    try {
 
         toast(
             labels[action] || "Working",
@@ -1528,7 +1534,8 @@ document.addEventListener(
 
         serverAction(
             name,
-            action
+            action,
+            button
         );
     }
 );
@@ -2738,7 +2745,8 @@ document.addEventListener(
         if (installButton) {
             installMinecraftVersion(
                 installButton.dataset.installVersion,
-                installButton.dataset.installSoftware || "vanilla"
+                installButton.dataset.installSoftware || "vanilla",
+                installButton
             );
             return;
         }
@@ -2756,6 +2764,30 @@ document.addEventListener(
         }
     }
 );
+
+
+function setButtonBusy(button, label) {
+    if (!button || !button.classList) { return; }
+
+    if (!button.dataset.busyLabel) {
+        button.dataset.busyLabel = button.textContent.trim();
+    }
+
+    button.classList.add("is-busy");
+    button.disabled = true;
+    button.textContent = label;
+}
+
+function clearButtonBusy(button) {
+    if (!button || !button.classList) { return; }
+
+    button.classList.remove("is-busy");
+
+    if (button.dataset && button.dataset.busyLabel) {
+        button.textContent = button.dataset.busyLabel;
+        delete button.dataset.busyLabel;
+    }
+}
 
 
 function setInstallStatus(text, error, jobId, progress) {
@@ -2779,12 +2811,20 @@ function setInstallStatus(text, error, jobId, progress) {
             '<div class="install-progress">' +
             '<div class="install-progress-fill"></div>' +
             '</div>';
-        const grid = $("minecraft-library");
-        if (grid && grid.parentNode) {
-            grid.parentNode.insertBefore(element, grid);
-        } else {
-            document.body.appendChild(element);
+        // Float the progress at the bottom of the screen so it is visible
+        // even while the user scrolls through the long version list.
+        let stack = $("install-status-stack");
+
+        if (!stack) {
+
+            stack = document.createElement("div");
+            stack.id = "install-status-stack";
+            stack.className = "install-status-stack";
+
+            document.body.appendChild(stack);
         }
+
+        stack.appendChild(element);
     }
 
     const label = element.querySelector(".install-status-label");
@@ -2806,6 +2846,9 @@ function clearInstallStatus(jobId) {
     const id = jobId ? "install-status-" + jobId : "install-status";
     const element = $(id);
     if (element) { element.remove(); }
+
+    const stack = $("install-status-stack");
+    if (stack && !stack.children.length) { stack.remove(); }
 }
 
 
@@ -2850,7 +2893,8 @@ async function pollSoftwareInstall(job, software, version) {
 
 async function installMinecraftVersion(
     version,
-    software = "vanilla"
+    software = "vanilla",
+    button = null
 ) {
     const lockKey = `install:${software}:${version}`;
 
@@ -2859,6 +2903,8 @@ async function installMinecraftVersion(
     }
 
     state.actionLocks.add(lockKey);
+
+    setButtonBusy(button, "Installing\u2026");
 
     try {
         const started = await apiPost(
@@ -2892,12 +2938,14 @@ async function installMinecraftVersion(
         }
     } catch (error) {
         setInstallStatus("");
+        clearButtonBusy(button);
         toast(
             `${softwareLabel(software)} installation failed`,
             error.message,
             "error"
         );
     } finally {
+        clearButtonBusy(button);
         state.actionLocks.delete(lockKey);
     }
 }
@@ -3704,8 +3752,10 @@ function plansPageHtml() {
         'can still play with friends. That would be entirely optional \u2014 self-hosting stays free. If it ' +
         'ever happens, the plans would probably look like this:</p>' +
         '<div class="billing-plans">' +
-        '<article class="billing-plan"><h3>Official Relay \u2014 Basic</h3>' + list(basic) + '</article>' +
-        '<article class="billing-plan featured"><h3>Official Relay \u2014 Plus</h3>' + list(plus) + '</article>' +
+        '<article class="billing-plan"><h3>Official Relay \u2014 Basic</h3>' +
+        '<p class="plan-price"><strong>~$3 AUD</strong> <span>/ month</span> <em>(estimated)</em></p>' + list(basic) + '</article>' +
+        '<article class="billing-plan featured"><h3>Official Relay \u2014 Plus</h3>' +
+        '<p class="plan-price"><strong>~$7 AUD</strong> <span>/ month</span> <em>(estimated)</em></p>' + list(plus) + '</article>' +
         '</div>' +
         '<p class="muted billing-note">These are ideas, not offers \u2014 nothing is for sale and no payment ' +
         'area exists yet. HostStick is, and will stay, open source.</p>' +
@@ -8005,14 +8055,14 @@ document.addEventListener("click", async event => {
     if (!server) return;
     if (button.dataset.modAction === "install") {
         const project_id = button.dataset.modProject;
-        if (!project_id || !confirm("Install this mod and required dependencies? The server must be stopped, and the mods folder will be backed up first.")) return;
-        button.disabled = true;
+        if (!project_id) return;
+        setButtonBusy(button, "Installing\u2026");
         try {
             const result = await apiPost(`/api/servers/${encodeURIComponent(server.name)}/mods/install`, {project_id});
-            alert(result.message || "Installation finished.");
+            toast("Mods", result.message || "Installation finished.");
             await renderModsTab(server);
-        } catch (e) { alert(`Mod installation failed: ${errText(e)}`); }
-        finally { button.disabled = false; }
+        } catch (e) { toast("Mod install failed", errText(e), "error"); }
+        finally { clearButtonBusy(button); }
     } else if (button.dataset.modAction === "remove") {
         const filename = button.dataset.modFilename;
         if (!filename || !confirm(`Remove ${filename}? HostStick will back up the mods folder first. You must restart the server manually afterward.`)) return;
@@ -8765,4 +8815,341 @@ loadGames().then(function () {
     }
 }).catch(function () {
     /* keep default tabs if the registry is unavailable */
+});
+
+
+/* ============================================================
+   FIRST-RUN WELCOME + GUIDED TOUR  (2026-12-15)
+   ============================================================ */
+
+const TOUR_KEY = "hoststick.tourSeen.v1";
+
+const TOUR_STEPS = [
+    {
+        route: "/minecraft",
+        selector: "#version-software-filter",
+        title: "Pick your Minecraft software",
+        text: "This is the Versions page. Choose what you want to run — Paper, Fabric, Forge, Sponge and more — from this menu, then turn on \u201cShow snapshots\u201d if you want to test pre-release versions. Paper is a great, fast default.",
+        advance: "next"
+    },
+    {
+        route: "/minecraft",
+        selector: "[data-install-version]",
+        title: "Install a version",
+        text: "Pick the newest release below and press Install. The button turns dark green and says \u201cInstalling\u2026\u201d, and a progress bar appears at the very bottom of the screen so you can keep scrolling without losing it.",
+        advance: "click"
+    },
+    {
+        route: "/servers",
+        selector: "#servers-new-button",
+        title: "Create your server",
+        text: "Once the bar at the bottom finishes, press \u201c+ New Server\u201d to build a server around the version you installed.",
+        advance: "click"
+    },
+    {
+        route: "/servers",
+        selector: "#create-name",
+        title: "Name your server",
+        text: "Give your server a name — this is what you and your friends will see everywhere.",
+        advance: "next"
+    },
+    {
+        route: "/servers",
+        selector: "#create-memory-max",
+        title: "Give it memory",
+        text: "Memory is the most important setting. Maximum memory (MB) is how much RAM Minecraft may use — 4096 (4 GB) suits a small vanilla or Paper server, and modpacks want 6144–8192. Minimum memory is just the starting amount.",
+        advance: "next"
+    },
+    {
+        route: "/servers",
+        selector: "#create-submit",
+        title: "Build it",
+        text: "Press \u201cCreate Server\u201d. HostStick writes the config and takes you straight to your new server.",
+        advance: "click"
+    },
+    {
+        route: "#current-server",
+        selector: '[data-server-tab="configuration"]',
+        title: "Configuration tab",
+        text: "Everything about your world lives here: memory, the port, world settings (difficulty, view distance, spawn protection), a custom server icon, and \u201cSecure access\u201d to keep the server on your own network.",
+        advance: "next"
+    },
+    {
+        route: "#current-server",
+        selector: '[data-server-tab="players"]',
+        title: "Players tab",
+        text: "Whitelist who can join, promote operators (ops), and ban players or IPs — all from here.",
+        advance: "next"
+    },
+    {
+        route: "#current-server",
+        selector: '[data-server-tab="mods"]',
+        title: "Mods tab",
+        text: "Search Modrinth and install mods or plugins with one click — dependencies included, no manual jar files.",
+        advance: "next",
+        optional: true
+    },
+    {
+        route: "#current-server",
+        selector: '[data-action="start"]',
+        title: "Start it",
+        text: "When you are ready, press Start. The button shows \u201cStarting\u2026\u201d while it boots, then your server is live and your friends can join.",
+        advance: "click"
+    },
+    {
+        route: "/backups",
+        selector: "#backups-overview",
+        title: "Backups",
+        text: "HostStick can back up your worlds automatically, and you can restore any backup from here. Choose which drive to store them on with \u201cUse for backups\u201d.",
+        advance: "next"
+    },
+    {
+        route: "/schedule",
+        selector: "#page-schedule .page-intro",
+        title: "Schedule",
+        text: "Add your server to a scheduled restart group so it restarts itself — and clears lag — while you sleep.",
+        advance: "next"
+    },
+    {
+        route: "/network",
+        selector: "#page-network .page-intro",
+        title: "Relay (play with friends anywhere)",
+        text: "On your Wi-Fi, friends join with your address directly. To play from anywhere, connect this drive to a relay — run the free, open-source relay yourself, or use the official one.",
+        advance: "next"
+    },
+    {
+        route: "/plans",
+        selector: "#billing-content",
+        title: "Plans",
+        text: "HostStick is free and open source — there is nothing to buy. This page just shows what an optional hosted relay could look like one day.",
+        advance: "next"
+    }
+];
+
+const tour = { index: 0, active: false };
+
+function tourSeen() {
+    try { return window.localStorage.getItem(TOUR_KEY) === "1"; }
+    catch (error) { return true; }
+}
+
+function markTourSeen() {
+    try { window.localStorage.setItem(TOUR_KEY, "1"); }
+    catch (error) { /* storage unavailable — ignore */ }
+}
+
+function showWelcome(show) {
+    const backdrop = $("welcome-backdrop");
+    if (backdrop) { backdrop.classList.toggle("hidden", !show); }
+}
+
+function maybeShowWelcome() {
+    if (tourSeen()) { return; }
+    showWelcome(true);
+}
+
+function tourStepElement(step) {
+    if (!step || !step.selector) { return null; }
+    return document.querySelector(step.selector);
+}
+
+function tourVisible(element) {
+    if (!element) { return false; }
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+}
+
+function tourRouteFor(step) {
+    if (step.route === "#current-server") {
+        return state.currentServer
+            ? "/servers/" + encodeURIComponent(state.currentServer)
+            : "/servers";
+    }
+    return step.route;
+}
+
+function positionTour(element) {
+    const spotlight = $("tour-spotlight");
+    const tooltip = $("tour-tooltip");
+    if (!spotlight || !tooltip) { return; }
+
+    if (element) {
+        const pad = 8;
+        const rect = element.getBoundingClientRect();
+
+        spotlight.style.display = "";
+        spotlight.style.top = Math.max(2, rect.top - pad) + "px";
+        spotlight.style.left = Math.max(2, rect.left - pad) + "px";
+        spotlight.style.width = (rect.width + pad * 2) + "px";
+        spotlight.style.height = (rect.height + pad * 2) + "px";
+
+        const tooltipHeight = tooltip.offsetHeight || 210;
+        const tooltipWidth = tooltip.offsetWidth || 340;
+        const below = rect.bottom + 18;
+        const placeBelow = (below + tooltipHeight) < (window.innerHeight - 10);
+
+        tooltip.style.transform = "";
+        tooltip.style.top = (placeBelow
+            ? below
+            : Math.max(12, rect.top - tooltipHeight - 18)) + "px";
+
+        let left = rect.left + rect.width / 2 - tooltipWidth / 2;
+        left = Math.max(12, Math.min(left, window.innerWidth - tooltipWidth - 12));
+        tooltip.style.left = left + "px";
+    } else {
+        spotlight.style.display = "none";
+        tooltip.style.transform = "translate(-50%, -50%)";
+        tooltip.style.top = "50%";
+        tooltip.style.left = "50%";
+    }
+}
+
+async function renderTourStep() {
+    if (!tour.active) { return; }
+
+    const step = TOUR_STEPS[tour.index];
+
+    if (!step) {
+        endTour("You are all set — enjoy your server!");
+        return;
+    }
+
+    const route = tourRouteFor(step);
+
+    if (route && window.location.pathname !== route) {
+        navigate(route);
+        await wait(160);
+    }
+
+    let element = null;
+
+    for (let attempt = 0; attempt < 40; attempt++) {
+        element = tourStepElement(step);
+        if (tourVisible(element)) { break; }
+        await wait(200);
+    }
+
+    if (!tour.active) { return; }
+
+    if (!tourVisible(element)) {
+        if (step.optional) {
+            tour.index++;
+            renderTourStep();
+            return;
+        }
+        element = null;
+    }
+
+    const count = $("tour-step-count");
+    const title = $("tour-title");
+    const text = $("tour-text");
+    const next = $("tour-next");
+
+    if (count) { count.textContent = "Step " + (tour.index + 1) + " of " + TOUR_STEPS.length; }
+    if (title) { title.textContent = step.title; }
+    if (text) { text.textContent = step.text; }
+
+    if (next) {
+        if (step.advance === "click") {
+            next.style.display = "none";
+        } else {
+            next.style.display = "";
+            next.textContent =
+                (tour.index === TOUR_STEPS.length - 1) ? "Finish" : "Next \u2192";
+        }
+    }
+
+    positionTour(element);
+}
+
+function tourClickGuard(event) {
+    if (!tour.active) { return; }
+
+    const step = TOUR_STEPS[tour.index];
+
+    if (!step) { return; }
+
+    const tooltip = $("tour-tooltip");
+
+    if (tooltip && tooltip.contains(event.target)) { return; }
+
+    const target = tourStepElement(step);
+
+    if (target && (target === event.target || target.contains(event.target))) {
+        if (step.advance === "click") {
+            window.setTimeout(function () {
+                if (!tour.active) { return; }
+                tour.index++;
+                renderTourStep();
+            }, 260);
+        }
+        return;
+    }
+
+    if (step.advance === "click") {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+}
+
+function startTour() {
+    tour.index = 0;
+    tour.active = true;
+    showWelcome(false);
+
+    const layer = $("tour-layer");
+    if (layer) { layer.classList.remove("hidden"); }
+
+    document.addEventListener("click", tourClickGuard, true);
+
+    toast("HostStick", "Let's set up your first server.");
+
+    renderTourStep();
+}
+
+function endTour(message) {
+    tour.active = false;
+
+    const layer = $("tour-layer");
+    if (layer) { layer.classList.add("hidden"); }
+
+    document.removeEventListener("click", tourClickGuard, true);
+
+    markTourSeen();
+
+    if (message) { toast("HostStick", message); }
+}
+
+window.addEventListener("scroll", function () {
+    if (tour.active) {
+        positionTour(tourStepElement(TOUR_STEPS[tour.index]));
+    }
+}, true);
+
+window.addEventListener("resize", function () {
+    if (tour.active) {
+        positionTour(tourStepElement(TOUR_STEPS[tour.index]));
+    }
+});
+
+$("welcome-start")?.addEventListener("click", function () {
+    startTour();
+});
+
+$("welcome-skip")?.addEventListener("click", function () {
+    markTourSeen();
+    showWelcome(false);
+});
+
+$("tour-skip")?.addEventListener("click", function () {
+    endTour("Tutorial skipped — you can replay it any time.");
+});
+
+$("tour-next")?.addEventListener("click", function () {
+    tour.index++;
+    renderTourStep();
+});
+
+window.addEventListener("load", function () {
+    window.setTimeout(maybeShowWelcome, 400);
 });
