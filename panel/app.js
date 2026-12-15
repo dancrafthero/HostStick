@@ -1228,7 +1228,7 @@ function serverCard(
             type="button"
             data-rename-server="${escapeHtml(server.name)}"
         >
-            ✎ Rename
+            Rename
         </button>
     `;
 
@@ -8851,21 +8851,21 @@ const TOUR_STEPS = [
     {
         selector: tourNav("/minecraft"),
         title: "Start with Versions",
-        text: "Everything starts in the sidebar on the left. Click Versions — that is where you download a Minecraft version.",
+        text: "Click Versions in the sidebar — this is where you download a Minecraft version.",
         advance: "click",
         route: "/"
     },
     {
         selector: "#version-software-filter",
         title: "Pick your software",
-        text: "Choose what you want to run: Paper, Fabric, Forge, Sponge and more. Paper is a fast, friendly default. The Show snapshots switch reveals pre-release versions.",
+        text: "Pick what to run — Paper, Fabric, Forge and more. Paper is a fast, friendly default.",
         advance: "next",
         route: "/minecraft"
     },
     {
         selector: "[data-install-version]",
         title: "Install a version",
-        text: "Pick the newest release in the list and press Install. The button turns dark green and says Installing, and the progress bar appears at the bottom of the screen. (You can skip this step if you like — the install can take a while.)",
+        text: "Pick a release and press Install. The button turns dark green and the progress bar appears at the bottom of the screen.",
         advance: "click",
         skippable: true,
         route: "/minecraft"
@@ -8873,7 +8873,7 @@ const TOUR_STEPS = [
     {
         selector: tourNav("/servers"),
         title: "Now open Servers",
-        text: "Use the sidebar again — click Servers. The sidebar is how you move around HostStick at any time.",
+        text: "Use the sidebar again — click Servers.",
         advance: "click",
         route: "/minecraft"
     },
@@ -8887,35 +8887,35 @@ const TOUR_STEPS = [
     {
         selector: "#create-name",
         title: "Name your server",
-        text: "Give your server a name — this is what you and your friends will see everywhere.",
+        text: "Name your server — this is what you and your friends will see.",
         advance: "next",
         route: "/servers"
     },
     {
         selector: "#create-memory-max",
         title: "Give it memory",
-        text: "Memory is the most important setting. Maximum memory is how much RAM Minecraft may use — 2048 to 4096 MB is plenty for vanilla or Paper, and modpacks want 6144 to 8192 MB. Minimum memory is just the starting amount.",
+        text: "Maximum memory is how much RAM Minecraft may use: 2048 to 4096 MB for vanilla or Paper, 6144 to 8192 MB for modpacks.",
         advance: "next",
         route: "/servers"
     },
     {
         selector: "#create-submit",
         title: "Build it",
-        text: "Press Create Server. HostStick writes the config and opens your new server.",
+        text: "Press Create Server — HostStick writes the config and opens your new server.",
         advance: "click",
         route: "/servers"
     },
     {
         selector: '[data-server-tab="configuration"]',
         title: "Open Configuration",
-        text: "The tabs across the top switch between the parts of a server. Click Configuration.",
+        text: "These tabs switch between the parts of a server. Click Configuration.",
         advance: "click",
         route: "#current-server"
     },
     {
         selector: "#cfg-sec-resources",
         title: "Memory and restarts",
-        text: "Minimum memory is where Minecraft starts; Maximum memory is the ceiling it can grow to. Lower it if the machine is struggling, raise it for big modpacks. The checkbox adds this server to the scheduled restart group.",
+        text: "Minimum memory is where Minecraft starts; Maximum is its ceiling. The checkbox adds this server to the scheduled restart group.",
         advance: "next",
         route: "#current-server",
         tab: "configuration"
@@ -8923,7 +8923,7 @@ const TOUR_STEPS = [
     {
         selector: "#cfg-sec-general",
         title: "General settings",
-        text: "Server message (MOTD) is the line players read in their multiplayer list. Max players caps how many can join, Difficulty sets easy, normal or hard, and Default game mode decides survival, creative and so on. Force game mode locks everyone to it.",
+        text: "MOTD is the line players read in their multiplayer list; here you also set max players, difficulty and game mode.",
         advance: "next",
         route: "#current-server",
         tab: "configuration"
@@ -8931,7 +8931,7 @@ const TOUR_STEPS = [
     {
         selector: "#cfg-sec-world",
         title: "World settings",
-        text: "Render distance and Simulation distance trade performance for how far players see and how much the world ticks — lower them if the server lags. Spawn protection guards the area around spawn, Allow flight enables flying in survival, and World seed sets the terrain (leave it blank for a random world).",
+        text: "Render and simulation distance trade performance for view range — lower them if the server lags. Spawn protection, flight and the world seed live here too.",
         advance: "next",
         route: "#current-server",
         tab: "configuration"
@@ -8939,7 +8939,7 @@ const TOUR_STEPS = [
     {
         selector: "#cfg-sec-game-rules",
         title: "Game rules",
-        text: "Minecraft's own game rules: Sleep percentage (how many players must sleep to skip the night), Keep inventory on death, Mob griefing, Day/night and weather cycles, Mob spawning, Phantoms, Natural regeneration, the damage toggles, and Random tick speed.",
+        text: "Minecraft's own rules: sleep percentage, keep inventory, mob griefing, day/night and weather cycles, phantoms, damage toggles and tick speed.",
         advance: "next",
         route: "#current-server",
         tab: "configuration"
@@ -8947,7 +8947,7 @@ const TOUR_STEPS = [
     {
         selector: "#cfg-sec-access",
         title: "Access and the server icon",
-        text: "Secure access keeps the server on localhost, reachable only by you and the relay tunnel; turn it off to let players on your Wi-Fi connect directly. Just above is the server icon: upload any image and HostStick crops it to the 64x64 PNG shown in the multiplayer list. Restart the server after changing these.",
+        text: "Secure access keeps the server on localhost — just you and the relay; turn it off for players on your Wi-Fi. The icon above is cropped to the 64x64 PNG shown in the multiplayer list.",
         advance: "next",
         route: "#current-server",
         tab: "configuration"
@@ -8955,48 +8955,37 @@ const TOUR_STEPS = [
     {
         selector: '[data-server-tab="players"]',
         title: "Players tab",
-        text: "Click Players. This is where you whitelist who can join, promote operators and ban players or IPs.",
+        text: "Click Players — whitelist, operators and bans live here.",
         advance: "click",
-        route: "#current-server"
-    },
-    {
-        selector: '[data-server-tab="mods"]',
-        title: "Mods tab",
-        text: "Click the Mods tab. Search Modrinth and install mods or plugins in one click — dependencies included, no manual jar files.",
-        advance: "click",
-        optional: true,
         route: "#current-server"
     },
     {
         selector: '[data-action="start"]',
         title: "Start the server",
-        text: "Press Start. The button shows Starting while it boots, then your server is live and your friends can join.",
+        text: "Press Start — your server goes live and your friends can join.",
         advance: "click",
         route: "#current-server"
     },
     {
         selector: tourNav("/backups"),
         title: "Backups",
-        text: "Back in the sidebar: Backups is where your worlds are backed up and restored automatically, and where you choose which drive to store them on. We are not going there now — just know it is there.",
-        advance: "next"
+        text: "Backups is where worlds are backed up and restored, and where you choose which drive stores them.",
+        advance: "next",
+        inert: true
     },
     {
         selector: tourNav("/schedule"),
         title: "Schedule",
-        text: "Schedule is where you set tasks: a scheduled restart group (so the server clears lag while you sleep), automatic backups, and commands at set times.",
-        advance: "next"
+        text: "Schedule sets tasks: a scheduled restart group, automatic backups and commands at set times.",
+        advance: "next",
+        inert: true
     },
     {
         selector: tourNav("/network"),
         title: "Relay",
-        text: "Relay is how friends outside your Wi-Fi join. You connect this drive to a relay — run the free, open-source one yourself, or use the official one.",
-        advance: "next"
-    },
-    {
-        selector: tourNav("/plans"),
-        title: "Plans",
-        text: "Plans explains that HostStick is free and open source — there is nothing to buy. That is the whole tour: enjoy your server!",
-        advance: "next"
+        text: "Relay is how friends outside your Wi-Fi join, using a relay you host yourself for free or the official one.",
+        advance: "next",
+        inert: true
     }
 ];
 
@@ -9005,6 +8994,10 @@ const tour = { index: 0, active: false, token: 0, guard: null };
 // How many steps must be behind you before ← Back appears: the opening
 // "start here" steps have nothing sensible to go back to.
 const TOUR_BACK_FROM = 2;
+
+// ...and it disappears again once the server has been created: going back from
+// the configuration walkthrough would highlight the (now closed) create dialog.
+const TOUR_BACK_TO = 7;
 
 // Paints the tooltip for a step. `element` is the step's target once it is on
 // screen (it decides between Next / Skip step / neither); pass null while the
@@ -9041,7 +9034,7 @@ function updateTourTooltip(step, element) {
     // the .tour-actions [hidden] rule uses !important (so style.display alone
     // is not enough either).
     if (back) {
-        const showBack = tour.index >= TOUR_BACK_FROM;
+        const showBack = tour.index >= TOUR_BACK_FROM && tour.index <= TOUR_BACK_TO;
         back.hidden = !showBack;
         back.style.display = showBack ? "" : "none";
     }
@@ -9309,6 +9302,15 @@ function tourClickGuard(event) {
     const step = TOUR_STEPS[tour.index];
     if (!step) { return; }
 
+    // Pure point-outs (the sidebar pages) are highlighted but stay dead — only
+    // the tooltip buttons work, so the tour can never navigate you away.
+    if (step.inert) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) { event.stopImmediatePropagation(); }
+        return;
+    }
+
     if (tourInsideTarget(event)) {
         if (step.advance === "click") {
             const at = tour.index;
@@ -9332,9 +9334,11 @@ function tourClickGuard(event) {
 
 function tourBlockPointer(event) {
     if (!tour.active) { return; }
-    if (tourInsideTooltip(event) || tourInsideTarget(event)) { return; }
+    if (tourInsideTooltip(event)) { return; }
     const step = TOUR_STEPS[tour.index];
-    if (step && tourStepElement(step)) {
+    if (!step) { return; }
+    if (!step.inert && tourInsideTarget(event)) { return; }
+    if (step.inert || tourStepElement(step)) {
         event.preventDefault();
         event.stopPropagation();
     }

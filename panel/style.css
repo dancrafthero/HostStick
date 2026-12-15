@@ -1076,7 +1076,8 @@ button:disabled {
 .server-actions .open-action {
     border: 1px solid var(--border-bright);
 
-    background: #151c16;
+    /* Matches the Rename/secondary shade (the user preferred it). */
+    background: var(--panel);
     color: var(--text);
 }
 
