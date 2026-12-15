@@ -8831,149 +8831,148 @@ loadGames().then(function () {
 
 
 /* ============================================================
-   FIRST-RUN WELCOME + GUIDED TOUR  (2026-12-15)
+   FIRST-RUN WELCOME + GUIDED TOUR  (rewritten 2026-12-15)
    ============================================================ */
 
 const TOUR_KEY = "hoststick.tourSeen.v1";
 
+// Sidebar nav steps: the user clicks the nav item themselves, so the tour
+// teaches them how to move around instead of teleporting between pages.
+function tourNav(route) {
+    return '.main-nav [data-route="' + route + '"]';
+}
+
 const TOUR_STEPS = [
     {
-        route: "/minecraft",
+        selector: tourNav("/minecraft"),
+        title: "Start with Versions",
+        text: "Everything starts in the sidebar on the left. Click Versions — that is where you download a Minecraft version.",
+        advance: "click"
+    },
+    {
         selector: "#version-software-filter",
-        title: "Pick your Minecraft software",
-        text: "This is the Versions page. Choose what you want to run — Paper, Fabric, Forge, Sponge and more — from this menu, then turn on \u201cShow snapshots\u201d if you want to test pre-release versions. Paper is a great, fast default.",
+        title: "Pick your software",
+        text: "Choose what you want to run: Paper, Fabric, Forge, Sponge and more. Paper is a fast, friendly default. The Show snapshots switch reveals pre-release versions.",
         advance: "next"
     },
     {
-        route: "/minecraft",
         selector: "[data-install-version]",
         title: "Install a version",
-        text: "Pick the newest release below and press Install. The button turns dark green and says \u201cInstalling\u2026\u201d, and a progress bar appears at the very bottom of the screen so you can keep scrolling without losing it.",
+        text: "Pick the newest release in the list and press Install. The button turns dark green and says Installing, and the progress bar appears at the bottom of the screen.",
         advance: "click"
     },
     {
-        route: "/servers",
+        selector: tourNav("/servers"),
+        title: "Now open Servers",
+        text: "Use the sidebar again — click Servers. The sidebar is how you move around HostStick at any time.",
+        advance: "click"
+    },
+    {
         selector: "#servers-new-button",
         title: "Create your server",
-        text: "Once the bar at the bottom finishes, press \u201c+ New Server\u201d to build a server around the version you installed.",
+        text: "Press + New Server to build a server around the version you installed.",
         advance: "click"
     },
     {
-        route: "/servers",
         selector: "#create-name",
         title: "Name your server",
         text: "Give your server a name — this is what you and your friends will see everywhere.",
         advance: "next"
     },
     {
-        route: "/servers",
         selector: "#create-memory-max",
         title: "Give it memory",
-        text: "Memory is the most important setting. Maximum memory (MB) is how much RAM Minecraft may use — 4096 (4 GB) suits a small vanilla or Paper server, and modpacks want 6144–8192. Minimum memory is just the starting amount.",
+        text: "Memory is the most important setting. Maximum memory is how much RAM Minecraft may use — 2048 to 4096 MB is plenty for vanilla or Paper, and modpacks want 6144 to 8192 MB. Minimum memory is just the starting amount.",
         advance: "next"
     },
     {
-        route: "/servers",
         selector: "#create-submit",
         title: "Build it",
-        text: "Press \u201cCreate Server\u201d. HostStick writes the config and takes you straight to your new server.",
+        text: "Press Create Server. HostStick writes the config and opens your new server.",
         advance: "click"
     },
     {
-        route: "#current-server",
         selector: '[data-server-tab="configuration"]',
-        title: "Configuration tab",
-        text: "Everything about your server lives here: memory, world settings, game rules, a custom server icon, secure access, and the port it runs on. The next few steps go through the important settings.",
-        advance: "next"
+        title: "Open Configuration",
+        text: "The tabs across the top switch between the parts of a server. Click Configuration.",
+        advance: "click"
     },
     {
-        route: "#current-server",
         selector: "#cfg-sec-resources",
-        title: "Memory — the setting that matters most",
-        text: "Minimum memory is what Minecraft starts with; Maximum memory is the ceiling it can grow to. 2048–4096 MB suits a small vanilla or Paper server; modpacks want 6144–8192 MB. The checkbox below adds this server to the scheduled restart group.",
+        title: "Memory and restarts",
+        text: "Minimum memory is where Minecraft starts; Maximum memory is the ceiling it can grow to. Lower it if the machine is struggling, raise it for big modpacks. The checkbox adds this server to the scheduled restart group.",
         advance: "next"
     },
     {
-        route: "#current-server",
         selector: "#cfg-sec-general",
         title: "General settings",
-        text: "Server message (MOTD) is the line players read in their multiplayer list. Max players caps how many can join, Difficulty sets easy/normal/hard, and Default game mode decides survival/creative/etc. (Force game mode locks everyone to it).",
+        text: "Server message (MOTD) is the line players read in their multiplayer list. Max players caps how many can join, Difficulty sets easy, normal or hard, and Default game mode decides survival, creative and so on. Force game mode locks everyone to it.",
         advance: "next"
     },
     {
-        route: "#current-server",
         selector: "#cfg-sec-world",
         title: "World settings",
-        text: "Render distance and Simulation distance trade performance for how far players see and how much the world ticks — lower them if the server lags. Spawn protection guards the area around spawn, Allow flight enables flying in survival, and World seed sets the terrain (leave blank for random).",
+        text: "Render distance and Simulation distance trade performance for how far players see and how much the world ticks — lower them if the server lags. Spawn protection guards the area around spawn, Allow flight enables flying in survival, and World seed sets the terrain (leave it blank for a random world).",
         advance: "next"
     },
     {
-        route: "#current-server",
         selector: "#cfg-sec-game-rules",
         title: "Game rules",
         text: "Minecraft's own game rules: Sleep percentage (how many players must sleep to skip the night), Keep inventory on death, Mob griefing, Day/night and weather cycles, Mob spawning, Phantoms, Natural regeneration, the damage toggles, and Random tick speed.",
         advance: "next"
     },
     {
-        route: "#current-server",
         selector: "#cfg-sec-access",
-        title: "Access + server icon",
-        text: "\u201cSecure access\u201d keeps the server on localhost — reachable only by you and the relay tunnel; turn it off to let players on your Wi-Fi connect directly. Just above is the server icon: upload any image and HostStick crops it to the 64\u00d764 PNG that shows in the multiplayer list. Restart the server after changing these.",
+        title: "Access and the server icon",
+        text: "Secure access keeps the server on localhost, reachable only by you and the relay tunnel; turn it off to let players on your Wi-Fi connect directly. Just above is the server icon: upload any image and HostStick crops it to the 64x64 PNG shown in the multiplayer list. Restart the server after changing these.",
         advance: "next"
     },
     {
-        route: "#current-server",
         selector: '[data-server-tab="players"]',
         title: "Players tab",
-        text: "Whitelist who can join, promote operators (ops), and ban players or IPs — all from here.",
-        advance: "next"
-    },
-    {
-        route: "#current-server",
-        selector: '[data-server-tab="mods"]',
-        title: "Mods tab",
-        text: "Search Modrinth and install mods or plugins with one click — dependencies included, no manual jar files.",
-        advance: "next",
-        optional: true
-    },
-    {
-        route: "#current-server",
-        selector: '[data-action="start"]',
-        title: "Start it",
-        text: "When you are ready, press Start. The button shows \u201cStarting\u2026\u201d while it boots, then your server is live and your friends can join.",
+        text: "Click Players. This is where you whitelist who can join, promote operators and ban players or IPs.",
         advance: "click"
     },
     {
-        route: "/backups",
-        selector: "#backups-overview",
+        selector: '[data-server-tab="mods"]',
+        title: "Mods tab",
+        text: "Click the Mods tab. Search Modrinth and install mods or plugins in one click — dependencies included, no manual jar files.",
+        advance: "click",
+        optional: true
+    },
+    {
+        selector: '[data-action="start"]',
+        title: "Start the server",
+        text: "Press Start. The button shows Starting while it boots, then your server is live and your friends can join.",
+        advance: "click"
+    },
+    {
+        selector: tourNav("/backups"),
         title: "Backups",
-        text: "HostStick can back up your worlds automatically, and you can restore any backup from here. Choose which drive to store them on with \u201cUse for backups\u201d.",
+        text: "Back in the sidebar: Backups is where your worlds are backed up and restored automatically, and where you choose which drive to store them on. We are not going there now — just know it is there.",
         advance: "next"
     },
     {
-        route: "/schedule",
-        selector: "#schedule-new",
+        selector: tourNav("/schedule"),
         title: "Schedule",
-        text: "Press \u201c+ New Task\u201d here to add one: a scheduled restart, an automatic backup or a command. Add your server to the scheduled restart group and it restarts itself — clearing lag — while you sleep.",
+        text: "Schedule is where you set tasks: a scheduled restart group (so the server clears lag while you sleep), automatic backups, and commands at set times.",
         advance: "next"
     },
     {
-        route: "/network",
-        selector: "#page-network .page-intro",
-        title: "Relay (play with friends anywhere)",
-        text: "On your Wi-Fi, friends join with your address directly. To play from anywhere, connect this drive to a relay — run the free, open-source relay yourself, or use the official one.",
+        selector: tourNav("/network"),
+        title: "Relay",
+        text: "Relay is how friends outside your Wi-Fi join. You connect this drive to a relay — run the free, open-source one yourself, or use the official one.",
         advance: "next"
     },
     {
-        route: "/plans",
-        selector: "#billing-content",
+        selector: tourNav("/plans"),
         title: "Plans",
-        text: "HostStick is free and open source — there is nothing to buy. This page just shows what an optional hosted relay could look like one day.",
+        text: "Plans explains that HostStick is free and open source — there is nothing to buy. That is the whole tour: enjoy your server!",
         advance: "next"
     }
 ];
 
-const tour = { index: 0, active: false };
+const tour = { index: 0, active: false, token: 0 };
 
 function tourSeen() {
     try { return window.localStorage.getItem(TOUR_KEY) === "1"; }
@@ -9006,14 +9005,28 @@ function tourVisible(element) {
     return rect.width > 0 && rect.height > 0;
 }
 
-function tourRouteFor(step) {
-    if (step.route === "#current-server") {
-        return state.currentServer
-            ? "/servers/" + encodeURIComponent(state.currentServer)
-            : "/servers";
-    }
-    return step.route;
+/* ---- scroll lock: the user cannot scroll while the tour is open, so the
+   spotlight can never drift; the engine scrolls to the target itself. ---- */
+
+function tourBlockScroll(event) {
+    if (tour.active) { event.preventDefault(); }
 }
+
+function setTourScrollLock(lock) {
+    document.body.classList.toggle("tour-active", !!lock);
+
+    const options = { passive: false, capture: true };
+
+    if (lock) {
+        window.addEventListener("wheel", tourBlockScroll, options);
+        window.addEventListener("touchmove", tourBlockScroll, options);
+    } else {
+        window.removeEventListener("wheel", tourBlockScroll, options);
+        window.removeEventListener("touchmove", tourBlockScroll, options);
+    }
+}
+
+/* ---- positioning (no CSS transitions: it lands instantly) ---- */
 
 function positionTour(element) {
     const spotlight = $("tour-spotlight");
@@ -9051,32 +9064,31 @@ function positionTour(element) {
     }
 }
 
+/* ---- render one step ---- */
+
 async function renderTourStep() {
     if (!tour.active) { return; }
 
+    const token = ++tour.token;
     const step = TOUR_STEPS[tour.index];
 
-    if (!step) {
-        endTour("You are all set — enjoy your server!");
-        return;
-    }
+    if (!step) { endTour("That is the whole tour — enjoy your server!"); return; }
 
-    const route = tourRouteFor(step);
-
-    if (route && window.location.pathname !== route) {
-        navigate(route);
-        await wait(160);
-    }
+    // NB: the tooltip buttons are deliberately never disabled while a step is
+    // loading — a step can take a moment after a page change, and disabled
+    // buttons made Next/Skip feel broken. The render token below already
+    // makes concurrent renders safe.
 
     let element = null;
 
-    for (let attempt = 0; attempt < 40; attempt++) {
+    for (let attempt = 0; attempt < 60; attempt++) {
+        if (!tour.active || token !== tour.token) { return; }
         element = tourStepElement(step);
         if (tourVisible(element)) { break; }
-        await wait(200);
+        await wait(150);
     }
 
-    if (!tour.active) { return; }
+    if (!tour.active || token !== tour.token) { return; }
 
     if (!tourVisible(element)) {
         if (step.optional) {
@@ -9087,73 +9099,117 @@ async function renderTourStep() {
         element = null;
     }
 
+    if (element) {
+        try {
+            element.scrollIntoView({ block: "center", inline: "center", behavior: "auto" });
+        } catch (error) { /* older browsers — ignore */ }
+
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        if (!tour.active || token !== tour.token) { return; }
+
+        element = tourStepElement(step);
+    }
+
     const count = $("tour-step-count");
     const title = $("tour-title");
     const text = $("tour-text");
     const next = $("tour-next");
+    const back = $("tour-back");
+    const skipStep = $("tour-skip-step");
 
     if (count) { count.textContent = "Step " + (tour.index + 1) + " of " + TOUR_STEPS.length; }
     if (title) { title.textContent = step.title; }
     if (text) { text.textContent = step.text; }
 
-    const back = $("tour-back");
-
-    if (back) {
-        back.hidden = (tour.index === 0);
-    }
+    // Never show Next and Skip step together: click-to-continue steps show
+    // "Skip step", information steps show "Next".
+    const isClickStep = step.advance === "click" && element;
 
     if (next) {
-        if (step.advance === "click") {
-            next.style.display = "none";
-        } else {
-            next.style.display = "";
-            next.textContent =
-                (tour.index === TOUR_STEPS.length - 1) ? "Finish" : "Next \u2192";
-        }
+        next.style.display = isClickStep ? "none" : "";
+        next.textContent =
+            (tour.index === TOUR_STEPS.length - 1) ? "Finish" : "Next \u2192";
     }
+
+    if (skipStep) {
+        skipStep.style.display = isClickStep ? "" : "none";
+    }
+
+    if (back) { back.hidden = (tour.index === 0); }
 
     positionTour(element);
 }
 
+/* ---- input guard: everything except the target and the tooltip is dead ---- */
+
+function tourInsideTooltip(event) {
+    const tooltip = $("tour-tooltip");
+    return Boolean(tooltip && tooltip.contains(event.target));
+}
+
+function tourInsideTarget(event) {
+    const step = TOUR_STEPS[tour.index];
+    if (!step) { return false; }
+    const target = tourStepElement(step);
+    return Boolean(target && (target === event.target || target.contains(event.target)));
+}
+
 function tourClickGuard(event) {
     if (!tour.active) { return; }
+    if (tourInsideTooltip(event)) { return; }
 
     const step = TOUR_STEPS[tour.index];
-
     if (!step) { return; }
 
-    const tooltip = $("tour-tooltip");
-
-    if (tooltip && tooltip.contains(event.target)) { return; }
-
-    const target = tourStepElement(step);
-
-    if (target && (target === event.target || target.contains(event.target))) {
+    if (tourInsideTarget(event)) {
         if (step.advance === "click") {
+            const at = tour.index;
             window.setTimeout(function () {
-                if (!tour.active) { return; }
+                if (!tour.active || tour.index !== at) { return; }
                 tour.index++;
                 renderTourStep();
-            }, 260);
+            }, 220);
         }
         return;
     }
 
-    if (step.advance === "click") {
+    // No target to follow: leave the page alone so the user can still use
+    // the tooltip buttons rather than feeling stuck.
+    if (!tourStepElement(step)) { return; }
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) { event.stopImmediatePropagation(); }
+}
+
+function tourBlockPointer(event) {
+    if (!tour.active) { return; }
+    if (tourInsideTooltip(event) || tourInsideTarget(event)) { return; }
+    const step = TOUR_STEPS[tour.index];
+    if (step && tourStepElement(step)) {
         event.preventDefault();
         event.stopPropagation();
     }
 }
 
+/* ---- start / end ---- */
+
 function startTour() {
     tour.index = 0;
+    tour.token = 0;
     tour.active = true;
+
     showWelcome(false);
 
     const layer = $("tour-layer");
     if (layer) { layer.classList.remove("hidden"); }
 
+    setTourScrollLock(true);
+
     document.addEventListener("click", tourClickGuard, true);
+    document.addEventListener("mousedown", tourBlockPointer, true);
+    document.addEventListener("contextmenu", tourBlockPointer, true);
 
     toast("HostStick", "Let's set up your first server.");
 
@@ -9162,27 +9218,26 @@ function startTour() {
 
 function endTour(message) {
     tour.active = false;
+    tour.token++;
 
     const layer = $("tour-layer");
     if (layer) { layer.classList.add("hidden"); }
 
+    setTourScrollLock(false);
+
     document.removeEventListener("click", tourClickGuard, true);
+    document.removeEventListener("mousedown", tourBlockPointer, true);
+    document.removeEventListener("contextmenu", tourBlockPointer, true);
 
     markTourSeen();
 
     if (message) { toast("HostStick", message); }
 }
 
-window.addEventListener("scroll", function () {
-    if (tour.active) {
-        positionTour(tourStepElement(TOUR_STEPS[tour.index]));
-    }
-}, true);
-
 window.addEventListener("resize", function () {
-    if (tour.active) {
-        positionTour(tourStepElement(TOUR_STEPS[tour.index]));
-    }
+    if (!tour.active) { return; }
+    const step = TOUR_STEPS[tour.index];
+    if (step) { positionTour(tourStepElement(step)); }
 });
 
 $("welcome-start")?.addEventListener("click", function () {
@@ -9199,6 +9254,18 @@ $("tour-skip")?.addEventListener("click", function () {
 });
 
 $("tour-next")?.addEventListener("click", function () {
+    tour.index++;
+    renderTourStep();
+});
+
+$("tour-back")?.addEventListener("click", function () {
+    if (tour.index > 0) {
+        tour.index--;
+        renderTourStep();
+    }
+});
+
+$("tour-skip-step")?.addEventListener("click", function () {
     tour.index++;
     renderTourStep();
 });
@@ -9289,18 +9356,4 @@ document.addEventListener("click", function (event) {
     if (!button) { return; }
     event.preventDefault();
     openRenameDialog(button.dataset.renameServer);
-});
-
-
-$("tour-back")?.addEventListener("click", function () {
-    if (tour.index > 0) {
-        tour.index--;
-        renderTourStep();
-    }
-});
-
-
-$("tour-skip-step")?.addEventListener("click", function () {
-    tour.index++;
-    renderTourStep();
 });

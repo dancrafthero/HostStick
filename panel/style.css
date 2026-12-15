@@ -4148,11 +4148,8 @@ button:disabled {
 
     pointer-events: none;
 
-    transition:
-        top .22s ease,
-        left .22s ease,
-        width .22s ease,
-        height .22s ease;
+    /* No transitions: the outline lands exactly on the target so it never
+       appears to lag behind a scroll. */
 }
 
 .tour-tooltip {
@@ -4171,10 +4168,13 @@ button:disabled {
     background: var(--panel);
 
     box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+}
 
-    transition:
-        top .22s ease,
-        left .22s ease;
+/* The tour locks scrolling, so the spotlight can never drift. */
+body.tour-active,
+body.tour-active .main,
+body.tour-active .content {
+    overflow: hidden !important;
 }
 
 .tour-step-count {
