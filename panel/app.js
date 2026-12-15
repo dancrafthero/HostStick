@@ -8997,7 +8997,7 @@ const TOUR_BACK_FROM = 2;
 
 // ...and it disappears again once the server has been created: going back from
 // the configuration walkthrough would highlight the (now closed) create dialog.
-const TOUR_BACK_TO = 7;
+const TOUR_BACK_TO = 4;
 
 // Paints the tooltip for a step. `element` is the step's target once it is on
 // screen (it decides between Next / Skip step / neither); pass null while the
