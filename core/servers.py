@@ -554,6 +554,54 @@ class ServerManager:
 
         return True
 
+    def rename_server(self, name, new_name):
+
+        server = self.load_server(name)
+
+        if server.state in {"RUNNING", "STARTING", "STOPPING"}:
+            raise RuntimeError(
+                f"Server '{name}' must be stopped before it can be renamed."
+            )
+
+        new_name = str(new_name or "").strip()
+
+        self._validate_name(new_name)
+
+        if new_name == name:
+            return self.get_server_dict(name)
+
+        if self.exists(new_name):
+            raise FileExistsError(f"Server already exists: {new_name}")
+
+        old_directory = self.server_directory(name).resolve()
+        new_directory = self.server_directory(new_name)
+
+        root = SERVERS_DIR.resolve()
+
+        try:
+            old_directory.relative_to(root)
+            new_directory.resolve().relative_to(root)
+        except ValueError as error:
+            raise RuntimeError(
+                "Refusing to rename a directory outside the HostStick "
+                "server directory."
+            ) from error
+
+        if new_directory.exists():
+            raise FileExistsError(
+                f"Server directory already exists: {new_name}"
+            )
+
+        if old_directory.exists():
+            old_directory.rename(new_directory)
+
+        server.name = new_name
+        server.directory = str(new_directory)
+
+        self.save_server(server)
+
+        return self.get_server_dict(new_name)
+
     def set_state(self, name, state):
 
         server = self.load_server(name)

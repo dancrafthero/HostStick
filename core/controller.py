@@ -745,6 +745,23 @@ class ServerController:
             "deleted": True,
         }
 
+    def rename(self, name, new_name):
+        """Rename a stopped server: move its folder and update its config."""
+        process = self.processes.get(name)
+
+        if process and getattr(process, "running", False):
+            raise RuntimeError(
+                f"Server '{name}' must be stopped before it can be renamed."
+            )
+
+        renamed = self.servers.rename_server(name, new_name)
+
+        return {
+            "success": True,
+            "name": renamed["name"],
+            "renamed_from": name,
+        }
+
     # ---------------------------------------------------------
     # Lists
     # ---------------------------------------------------------

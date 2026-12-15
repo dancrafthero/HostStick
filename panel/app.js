@@ -1636,7 +1636,15 @@ function renderServerDetail(
         && modsSupport && (modsSupport.status === "supported" || modsSupport.status === "unavailable"))
         || (!isMinecraft(server) && (!!gameModsDir || !!(gameModLists && gameModLists.length)));
 
-    let actionButtons = "";
+    let actionButtons = `
+        <button
+            class="secondary-button"
+            type="button"
+            data-rename-server="${escapeHtml(server.name)}"
+        >
+            ✎ Rename
+        </button>
+    `;
 
     if (running) {
 
@@ -6824,7 +6832,7 @@ async function renderConfigTab(server) {
             : 'Server is stopped: changes apply the next time it starts.') +
         '</p></div><button class="primary-button" type="button" data-cfg-save>Save changes</button></div>';
 
-    html += '<div class="cfg-section"><h4>Resources</h4><div class="cfg-grid">' +
+    html += '<div class="cfg-section" id="cfg-sec-resources"><h4>Resources</h4><div class="cfg-grid">' +
         '<label class="form-field"><span>Minimum memory (MB)</span><input type="number" id="cfg-mem-min" min="128" step="128" value="' +
         general.memory_min_mb + '" data-orig="' + general.memory_min_mb + '"><div class="mem-presets">' + memPresetsHtml("cfg-mem-min") + '</div></label>' +
         '<label class="form-field"><span>Maximum memory (MB)</span><input type="number" id="cfg-mem-max" min="128" step="128" value="' +
@@ -6838,11 +6846,15 @@ async function renderConfigTab(server) {
         const sectionFields = byGroup[group].slice().sort(function (a, b) {
             return (a.type === "bool" ? 1 : 0) - (b.type === "bool" ? 1 : 0);
         });
-        html += '<div class="cfg-section"><h4>' + escapeHtml(group) + '</h4><div class="cfg-grid">' +
+        const groupId = "cfg-sec-" + String(group).toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+
+        html += '<div class="cfg-section" id="' + groupId + '"><h4>' + escapeHtml(group) + '</h4><div class="cfg-grid">' +
             sectionFields.map(cfgFieldHtml).join("") + '</div></div>';
     });
 
-    html += '<div class="cfg-section"><h4>Server icon</h4>' +
+    html += '<div class="cfg-section" id="cfg-sec-icon"><h4>Server icon</h4>' +
         '<p class="detail-panel-description">Shown next to the server in the Minecraft multiplayer list. Cropped to a square and saved as a 64\u00d764 PNG (<code>server-icon.png</code>) in the server folder.</p>' +
         '<div class="icon-editor">' +
         '<div class="icon-preview" id="server-icon-preview"><div class="server-icon-placeholder">?</div></div>' +
@@ -6854,7 +6866,7 @@ async function renderConfigTab(server) {
         '<input type="file" id="icon-file-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>' +
         '</div></div>';
 
-    html += '<div class="cfg-section"><h4>Access</h4>' +
+    html += '<div class="cfg-section" id="cfg-sec-access"><h4>Access</h4>' +
         '<label class="toggle-control secure-toggle">' +
         '<input type="checkbox" id="cfg-secure" data-secure-toggle' + (server.secure_access ? " checked" : "") + '>' +
         '<span class="toggle-slider"></span>' +
@@ -8871,7 +8883,42 @@ const TOUR_STEPS = [
         route: "#current-server",
         selector: '[data-server-tab="configuration"]',
         title: "Configuration tab",
-        text: "Everything about your world lives here: memory, the port, world settings (difficulty, view distance, spawn protection), a custom server icon, and \u201cSecure access\u201d to keep the server on your own network.",
+        text: "Everything about your server lives here: memory, world settings, game rules, a custom server icon, secure access, and the port it runs on. The next few steps go through the important settings.",
+        advance: "next"
+    },
+    {
+        route: "#current-server",
+        selector: "#cfg-sec-resources",
+        title: "Memory — the setting that matters most",
+        text: "Minimum memory is what Minecraft starts with; Maximum memory is the ceiling it can grow to. 2048–4096 MB suits a small vanilla or Paper server; modpacks want 6144–8192 MB. The checkbox below adds this server to the scheduled restart group.",
+        advance: "next"
+    },
+    {
+        route: "#current-server",
+        selector: "#cfg-sec-general",
+        title: "General settings",
+        text: "Server message (MOTD) is the line players read in their multiplayer list. Max players caps how many can join, Difficulty sets easy/normal/hard, and Default game mode decides survival/creative/etc. (Force game mode locks everyone to it).",
+        advance: "next"
+    },
+    {
+        route: "#current-server",
+        selector: "#cfg-sec-world",
+        title: "World settings",
+        text: "Render distance and Simulation distance trade performance for how far players see and how much the world ticks — lower them if the server lags. Spawn protection guards the area around spawn, Allow flight enables flying in survival, and World seed sets the terrain (leave blank for random).",
+        advance: "next"
+    },
+    {
+        route: "#current-server",
+        selector: "#cfg-sec-game-rules",
+        title: "Game rules",
+        text: "Minecraft's own game rules: Sleep percentage (how many players must sleep to skip the night), Keep inventory on death, Mob griefing, Day/night and weather cycles, Mob spawning, Phantoms, Natural regeneration, the damage toggles, and Random tick speed.",
+        advance: "next"
+    },
+    {
+        route: "#current-server",
+        selector: "#cfg-sec-access",
+        title: "Access + server icon",
+        text: "\u201cSecure access\u201d keeps the server on localhost — reachable only by you and the relay tunnel; turn it off to let players on your Wi-Fi connect directly. Just above is the server icon: upload any image and HostStick crops it to the 64\u00d764 PNG that shows in the multiplayer list. Restart the server after changing these.",
         advance: "next"
     },
     {
@@ -8905,9 +8952,9 @@ const TOUR_STEPS = [
     },
     {
         route: "/schedule",
-        selector: "#page-schedule .page-intro",
+        selector: "#schedule-new",
         title: "Schedule",
-        text: "Add your server to a scheduled restart group so it restarts itself — and clears lag — while you sleep.",
+        text: "Press \u201c+ New Task\u201d here to add one: a scheduled restart, an automatic backup or a command. Add your server to the scheduled restart group and it restarts itself — clearing lag — while you sleep.",
         advance: "next"
     },
     {
@@ -9049,6 +9096,12 @@ async function renderTourStep() {
     if (title) { title.textContent = step.title; }
     if (text) { text.textContent = step.text; }
 
+    const back = $("tour-back");
+
+    if (back) {
+        back.hidden = (tour.index === 0);
+    }
+
     if (next) {
         if (step.advance === "click") {
             next.style.display = "none";
@@ -9152,4 +9205,102 @@ $("tour-next")?.addEventListener("click", function () {
 
 window.addEventListener("load", function () {
     window.setTimeout(maybeShowWelcome, 400);
+});
+
+
+/* ============================================================
+   RENAME SERVER  (2026-12-15)
+   ============================================================ */
+
+function openRenameDialog(name) {
+    if (!name) { return; }
+
+    const existing = $("rename-modal");
+    if (existing) { existing.remove(); }
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "rename-modal";
+    backdrop.className = "modal-backdrop";
+    backdrop.innerHTML =
+        '<div class="modal">' +
+        '<div class="modal-header"><div><span class="eyebrow">SERVER MANAGER</span>' +
+        '<h2>Rename server</h2></div>' +
+        '<button class="icon-button" type="button" data-rename-cancel aria-label="Close">\u00d7</button></div>' +
+        '<form id="rename-form">' +
+        '<label class="form-field"><span>New name</span>' +
+        '<input id="rename-input" type="text" maxlength="64" required value="' + escapeHtml(name) + '">' +
+        '<small>Letters, numbers, dots, dashes and underscores. The server must be stopped.</small></label>' +
+        '<div class="form-error hidden" id="rename-error"></div>' +
+        '<div class="modal-actions">' +
+        '<button type="button" class="secondary-button" data-rename-cancel>Cancel</button>' +
+        '<button type="submit" class="primary-button" id="rename-submit">Rename</button>' +
+        '</div></form></div>';
+
+    document.body.appendChild(backdrop);
+
+    const input = $("rename-input");
+    if (input) { input.focus(); input.select(); }
+
+    backdrop.addEventListener("click", function (event) {
+        if (event.target === backdrop || event.target.closest("[data-rename-cancel]")) {
+            backdrop.remove();
+        }
+    });
+
+    $("rename-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const value = ($("rename-input").value || "").trim();
+        if (!value || value === name) { backdrop.remove(); return; }
+
+        const submit = $("rename-submit");
+        setButtonBusy(submit, "Renaming\u2026");
+
+        try {
+            const result = await apiPost(
+                `/api/servers/${encodeURIComponent(name)}/rename`,
+                { name: value }
+            );
+
+            const finalName = (result && result.name) || value;
+
+            backdrop.remove();
+            toast("Server renamed", `\u201c${name}\u201d is now \u201c${finalName}\u201d.`);
+
+            state.currentServer = finalName;
+            await loadServers();
+            navigate(`/servers/${encodeURIComponent(finalName)}`);
+            renderServerDetail(finalName);
+        } catch (error) {
+            clearButtonBusy(submit);
+
+            const box = $("rename-error");
+            if (box) {
+                box.textContent = errText(error);
+                box.classList.remove("hidden");
+            }
+        }
+    });
+}
+
+
+document.addEventListener("click", function (event) {
+    const button = event.target.closest("[data-rename-server]");
+    if (!button) { return; }
+    event.preventDefault();
+    openRenameDialog(button.dataset.renameServer);
+});
+
+
+$("tour-back")?.addEventListener("click", function () {
+    if (tour.index > 0) {
+        tour.index--;
+        renderTourStep();
+    }
+});
+
+
+$("tour-skip-step")?.addEventListener("click", function () {
+    tour.index++;
+    renderTourStep();
 });

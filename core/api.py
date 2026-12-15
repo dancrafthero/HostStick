@@ -1002,6 +1002,14 @@ class HostStickAPI:
         self._sync_relay_tunnels()
         return result
 
+    def rename_server(self, name, new_name):
+        result = self._json_safe(
+            self.controller.rename(name, new_name)
+        )
+        # Keep the relay's published tunnel names in step with the rename.
+        self._sync_relay_tunnels()
+        return result
+
     # ---------------------------------------------------------
     # Console
     # ---------------------------------------------------------
@@ -2506,6 +2514,20 @@ class HostStickAPI:
                                 body,
                             ),
                             status=201,
+                        )
+                        return
+
+                    if (
+                        upload_parts is not None
+                        and len(upload_parts) == 2
+                        and upload_parts[1] == "rename"
+                    ):
+                        rename_data = self.read_json()
+                        self.send_json(
+                            api.rename_server(
+                                upload_parts[0],
+                                rename_data.get("name"),
+                            )
                         )
                         return
 

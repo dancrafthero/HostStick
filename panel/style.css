@@ -4202,6 +4202,21 @@ button:disabled {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tour-actions-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.tour-actions .secondary-button,
+.tour-actions .primary-button {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
 }
 
 .tour-skip {
