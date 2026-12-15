@@ -8865,7 +8865,7 @@ const TOUR_STEPS = [
     {
         selector: "[data-install-version]",
         title: "Install a version",
-        text: "Pick a release and press Install. The button turns dark green and the progress bar appears at the bottom of the screen.",
+        text: "Pick a release and press Install. The button turns dark green and the progress bar appears at the bottom.",
         advance: "click",
         skippable: true,
         route: "/minecraft"
@@ -8894,7 +8894,7 @@ const TOUR_STEPS = [
     {
         selector: "#create-memory-max",
         title: "Give it memory",
-        text: "Maximum memory is how much RAM Minecraft may use: 2048 to 4096 MB for vanilla or Paper, 6144 to 8192 MB for modpacks.",
+        text: "Maximum memory is the RAM ceiling: 2048 to 4096 MB for vanilla or Paper, more for modpacks.",
         advance: "next",
         route: "/servers"
     },
@@ -8915,7 +8915,7 @@ const TOUR_STEPS = [
     {
         selector: "#cfg-sec-resources",
         title: "Memory and restarts",
-        text: "Minimum memory is where Minecraft starts; Maximum is its ceiling. The checkbox adds this server to the scheduled restart group.",
+        text: "Maximum memory is the RAM ceiling; minimum is where it starts. The checkbox adds this server to the scheduled restart group.",
         advance: "next",
         route: "#current-server",
         tab: "configuration"
@@ -8931,7 +8931,7 @@ const TOUR_STEPS = [
     {
         selector: "#cfg-sec-world",
         title: "World settings",
-        text: "Render and simulation distance trade performance for view range — lower them if the server lags. Spawn protection, flight and the world seed live here too.",
+        text: "Lower render and simulation distance if the server lags; spawn protection, flight and the seed live here too.",
         advance: "next",
         route: "#current-server",
         tab: "configuration"
@@ -8939,7 +8939,7 @@ const TOUR_STEPS = [
     {
         selector: "#cfg-sec-game-rules",
         title: "Game rules",
-        text: "Minecraft's own rules: sleep percentage, keep inventory, mob griefing, day/night and weather cycles, phantoms, damage toggles and tick speed.",
+        text: "Minecraft's own rules: sleep percentage, keep inventory, mob griefing, day/night, phantoms, damage and tick speed.",
         advance: "next",
         route: "#current-server",
         tab: "configuration"
@@ -8947,7 +8947,7 @@ const TOUR_STEPS = [
     {
         selector: "#cfg-sec-access",
         title: "Access and the server icon",
-        text: "Secure access keeps the server on localhost — just you and the relay; turn it off for players on your Wi-Fi. The icon above is cropped to the 64x64 PNG shown in the multiplayer list.",
+        text: "Secure access keeps the server on localhost; turn it off to let your Wi-Fi players join. The icon above is what players see in their list.",
         advance: "next",
         route: "#current-server",
         tab: "configuration"
