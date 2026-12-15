@@ -4254,3 +4254,9 @@ body.tour-active .content {
     0%, 100% { transform: translateY(0); }
     50%      { transform: translateY(-6px); }
 }
+
+/* The [hidden] attribute is not enough for these buttons (see the [hidden]
+   rule below): author display beats the user-agent's [hidden] rule. */
+.tour-actions [hidden] {
+    display: none !important;
+}

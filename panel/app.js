@@ -8852,7 +8852,8 @@ const TOUR_STEPS = [
         selector: tourNav("/minecraft"),
         title: "Start with Versions",
         text: "Everything starts in the sidebar on the left. Click Versions — that is where you download a Minecraft version.",
-        advance: "click"
+        advance: "click",
+        route: "/"
     },
     {
         selector: "#version-software-filter",
@@ -8873,7 +8874,8 @@ const TOUR_STEPS = [
         selector: tourNav("/servers"),
         title: "Now open Servers",
         text: "Use the sidebar again — click Servers. The sidebar is how you move around HostStick at any time.",
-        advance: "click"
+        advance: "click",
+        route: "/minecraft"
     },
     {
         selector: "#servers-new-button",
@@ -8999,6 +9001,51 @@ const TOUR_STEPS = [
 ];
 
 const tour = { index: 0, active: false, token: 0, guard: null };
+
+// How many steps must be behind you before ← Back appears: the opening
+// "start here" steps have nothing sensible to go back to.
+const TOUR_BACK_FROM = 2;
+
+// Paints the tooltip for a step. `element` is the step's target once it is on
+// screen (it decides between Next / Skip step / neither); pass null while the
+// target is still being located.
+function updateTourTooltip(step, element) {
+    const count = $("tour-step-count");
+    const title = $("tour-title");
+    const text = $("tour-text");
+    const next = $("tour-next");
+    const back = $("tour-back");
+    const skipStep = $("tour-skip-step");
+
+    if (count) { count.textContent = "Step " + (tour.index + 1) + " of " + TOUR_STEPS.length; }
+    if (title) { title.textContent = step.title; }
+    if (text) { text.textContent = step.text; }
+
+    // Forced-click steps show no forward button — the only way on is the
+    // highlighted control. Only steps flagged skippable (the install) offer
+    // "Skip step"; information steps offer "Next".
+    const forcedClick = step.advance === "click" && element;
+
+    if (next) {
+        next.style.display = forcedClick ? "none" : "";
+        next.textContent =
+            (tour.index === TOUR_STEPS.length - 1) ? "Finish" : "Next \u2192";
+    }
+
+    if (skipStep) {
+        skipStep.style.display = (forcedClick && step.skippable) ? "" : "none";
+    }
+
+    // The Back button needs BOTH controls: .secondary-button sets
+    // display:inline-flex (so the [hidden] attribute alone does nothing), but
+    // the .tour-actions [hidden] rule uses !important (so style.display alone
+    // is not enough either).
+    if (back) {
+        const showBack = tour.index >= TOUR_BACK_FROM;
+        back.hidden = !showBack;
+        back.style.display = showBack ? "" : "none";
+    }
+}
 
 function tourVisible(element) {
     if (!element) { return false; }
@@ -9173,6 +9220,11 @@ async function renderTourStep() {
         return;
     }
 
+    // Paint this step's text straight away: a step still locating its target
+    // (or one about to be skipped) must never look like a stall on the previous
+    // step — that is what made the Players step look stuck.
+    updateTourTooltip(step, null);
+
     // Make sure we are on the right page/tab before hunting for the target.
     if (tourForceState(step)) {
         await wait(300);
@@ -9181,7 +9233,11 @@ async function renderTourStep() {
 
     let element = null;
 
-    for (let attempt = 0; attempt < 60; attempt++) {
+    // Optional steps (e.g. the Mods tab on software with no mod support) get a
+    // short grace period only, so the tour never appears to hang.
+    const maxAttempts = step.optional ? 8 : 60;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
         if (!tour.active || token !== tour.token) { return; }
 
         element = tourStepElement(step);
@@ -9216,33 +9272,7 @@ async function renderTourStep() {
         element = tourStepElement(step);
     }
 
-    const count = $("tour-step-count");
-    const title = $("tour-title");
-    const text = $("tour-text");
-    const next = $("tour-next");
-    const back = $("tour-back");
-    const skipStep = $("tour-skip-step");
-
-    if (count) { count.textContent = "Step " + (tour.index + 1) + " of " + TOUR_STEPS.length; }
-    if (title) { title.textContent = step.title; }
-    if (text) { text.textContent = step.text; }
-
-    // Forced-click steps ("advance: click") show no forward button — the only
-    // way on is the highlighted control. Only steps flagged skippable (the
-    // install) offer "Skip step"; information steps offer "Next".
-    const forcedClick = step.advance === "click" && element;
-
-    if (next) {
-        next.style.display = forcedClick ? "none" : "";
-        next.textContent =
-            (tour.index === TOUR_STEPS.length - 1) ? "Finish" : "Next \u2192";
-    }
-
-    if (skipStep) {
-        skipStep.style.display = (forcedClick && step.skippable) ? "" : "none";
-    }
-
-    if (back) { back.hidden = (tour.index === 0); }
+    updateTourTooltip(step, element);
 
     positionTour(element);
 }
