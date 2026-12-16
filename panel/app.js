@@ -3332,6 +3332,13 @@ async function createServer(
             `/servers/${encodeURIComponent(name)}`
         );
 
+        // Tell the guided tour the server really exists before it moves on.
+        document.dispatchEvent(
+            new CustomEvent("hoststick:server-created", {
+                detail: { name }
+            })
+        );
+
     } catch (error) {
 
         showCreateError(
@@ -8858,7 +8865,7 @@ const TOUR_STEPS = [
     {
         selector: "#version-software-filter",
         title: "Pick your software",
-        text: "Pick what to run — Paper, Fabric, Forge and more. Paper is a fast, friendly default.",
+        text: "Pick what to run — Vanilla, Paper, Fabric, Forge and more. Vanilla is the simple, standard default.",
         advance: "next",
         route: "/minecraft"
     },
@@ -8901,8 +8908,9 @@ const TOUR_STEPS = [
     {
         selector: "#create-submit",
         title: "Build it",
-        text: "Press Create Server — HostStick writes the config and opens your new server.",
-        advance: "click",
+        text: "Press Create Server. The tour carries on once your server is created.",
+        advance: "created",
+        skippable: true,
         route: "/servers"
     },
     {
@@ -8991,13 +8999,14 @@ const TOUR_STEPS = [
 
 const tour = { index: 0, active: false, token: 0, guard: null };
 
-// How many steps must be behind you before ← Back appears: the opening
-// "start here" steps have nothing sensible to go back to.
-const TOUR_BACK_FROM = 2;
-
-// ...and it disappears again once the server has been created: going back from
-// the configuration walkthrough would highlight the (now closed) create dialog.
-const TOUR_BACK_TO = 4;
+// ← Back appears on every step except these three, where rewinding confuses
+// the flow rather than helping:
+//   step 1  the very first step (there is nothing behind it),
+//   step 6  the moment the create dialog opens (Back re-highlights the + New
+//           Server button behind the dialog),
+//   step 9  the moment the server is created (Back would re-open a dialog that
+//           has already closed and highlight controls that are no longer there).
+const TOUR_NO_BACK = new Set([0, 5, 8]);
 
 // Paints the tooltip for a step. `element` is the step's target once it is on
 // screen (it decides between Next / Skip step / neither); pass null while the
@@ -9017,7 +9026,7 @@ function updateTourTooltip(step, element) {
     // Forced-click steps show no forward button — the only way on is the
     // highlighted control. Only steps flagged skippable (the install) offer
     // "Skip step"; information steps offer "Next".
-    const forcedClick = step.advance === "click" && element;
+    const forcedClick = (step.advance === "click" || step.advance === "created") && element;
 
     if (next) {
         next.style.display = forcedClick ? "none" : "";
@@ -9034,7 +9043,7 @@ function updateTourTooltip(step, element) {
     // the .tour-actions [hidden] rule uses !important (so style.display alone
     // is not enough either).
     if (back) {
-        const showBack = tour.index >= TOUR_BACK_FROM && tour.index <= TOUR_BACK_TO;
+        const showBack = !TOUR_NO_BACK.has(tour.index);
         back.hidden = !showBack;
         back.style.display = showBack ? "" : "none";
     }
@@ -9320,6 +9329,8 @@ function tourClickGuard(event) {
                 renderTourStep();
             }, 220);
         }
+        // "created" steps advance from the server-created event, so a name
+        // clash or validation error cannot push the tour forward.
         return;
     }
 
@@ -9441,6 +9452,18 @@ $("tour-back")?.addEventListener("click", function () {
 $("tour-skip-step")?.addEventListener("click", function () {
     tour.index++;
     renderTourStep();
+});
+
+/* The create-server step only advances once the server really exists, so a
+   name clash or validation error leaves the tour on the dialog (fixable)
+   instead of walking off into a page that was never created. */
+document.addEventListener("hoststick:server-created", function () {
+    if (!tour.active) { return; }
+    const step = TOUR_STEPS[tour.index];
+    if (step && step.advance === "created") {
+        tour.index++;
+        renderTourStep();
+    }
 });
 
 /* ---- developer replay: Ctrl+Alt+Shift+T, or ?tour=1 / ?tour=reset ---- */

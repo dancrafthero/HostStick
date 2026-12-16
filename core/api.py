@@ -2961,6 +2961,7 @@ def run_server(
             stream.reconfigure(
                 encoding="utf-8",
                 errors="replace",
+                line_buffering=True,
             )
 
         except Exception:

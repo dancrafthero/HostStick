@@ -383,10 +383,16 @@ def start(
 
         print()
         print(
-            f"  Port {port} is in use by another program."
+            f"  Port {port} is already in use."
         )
         print(
-            "  Choose another with:  "
+            "  If a previous HostStick panel is still running, stop it first:"
+        )
+        print(
+            "      hoststick stop"
+        )
+        print(
+            "  Or choose another port:  "
             "hoststick start --port 64002"
         )
         print()
@@ -400,6 +406,11 @@ def start(
 
     command = [
         compat.python_executable(),
+        # -u keeps the panel's stdout/stderr unbuffered: without it, output
+        # sits in a block buffer and is lost if the process is killed before it
+        # flushes, which is exactly why a failed Windows start logged *nothing*
+        # after the banner (2026-12-16).
+        "-u",
         str(
             ROOT / "api.py"
         ),
@@ -473,16 +484,21 @@ def start(
 
         log.close()
 
+    # A cold start on Windows can be slow while the antivirus scans the drive,
+    # so allow a generous window before giving up.
     deadline = (
         time.time()
-        + 25
+        + 60
     )
 
     state = None
+    exit_code = None
 
     while time.time() < deadline:
 
-        if process.poll() is not None:
+        exit_code = process.poll()
+
+        if exit_code is not None:
 
             break
 
@@ -504,9 +520,21 @@ def start(
     if state is None:
 
         print()
+        if exit_code is not None:
+
+            print(
+                f"  The panel stopped unexpectedly "
+                f"(exit code {exit_code})."
+            )
+
+        else:
+
+            print(
+                "  The panel did not start in time."
+            )
+
         print(
-            "  The panel did not start. "
-            "Last lines of logs/panel.log:"
+            "  Last lines of logs/panel.log:"
         )
         print()
         print(
