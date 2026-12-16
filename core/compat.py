@@ -342,3 +342,105 @@ def popen_detached_kwargs():
 def disk_usage(path):
     usage = shutil.disk_usage(str(path))
     return usage.total, usage.used, usage.free
+
+
+# ---------------------------------------------------------------------------
+# exFAT rename/replace guard (Windows)
+# ---------------------------------------------------------------------------
+#
+# A Windows exFAT driver bug faults when a file is *replaced onto an existing
+# name* on an exFAT volume. The observed bugcheck (2026-12-16) was:
+#
+#     EXFAT_FILE_SYSTEM (0x12C)
+#     exfat!FppInsertName <- exfat!FppCreateFcb <- exfat!FppDeleteFile
+#                        <- exfat!FppSetRenameInfo <- nt!NtSetInformationFile
+#     PROCESS_NAME: python.exe          (the HostStick panel)
+#
+# i.e. ``os.replace(tmp, already_existing_file)`` on exFAT. HostStick writes
+# nearly every config/metric file with exactly that "temp file + os.replace"
+# idiom, so on the portable exFAT drive that pattern can reboot the machine.
+# Off exFAT (e.g. NTFS) and on Linux/macOS behaviour is unchanged - those
+# filesystems do not have this bug and keep a genuine atomic replace.
+#
+# The guard rewrites a replace-onto-FAT into an in-place overwrite, which never
+# enters the faulty rename path.
+
+FAT_FILESYSTEMS = {"exfat", "fat", "fat32", "fat16", "fat12", "vfat"}
+
+
+def _windows_volume_filesystem(path):
+    """Filesystem name of the volume holding ``path`` (Windows only)."""
+    if not IS_WINDOWS:
+        return ""
+    try:
+        import ctypes
+
+        drive = os.path.splitdrive(os.path.abspath(str(path)))[0]
+        if not drive:
+            return ""
+        buffer = ctypes.create_unicode_buffer(256)
+        ok = ctypes.windll.kernel32.GetVolumeInformationW(
+            drive + "\\", None, 0, None, None, None, buffer, 256
+        )
+        return buffer.value if ok else ""
+    except Exception:
+        return ""
+
+
+def is_fat_filesystem(path):
+    """True when ``path`` lives on an exFAT/FAT volume (the Windows bug zone)."""
+    return _windows_volume_filesystem(path).lower() in FAT_FILESYSTEMS
+
+
+def replace_via_copy(src, dst):
+    """Overwrite ``dst`` with ``src``'s bytes in place, then remove ``src``.
+
+    Avoids the exFAT rename path entirely: ``dst`` keeps its directory entry and
+    only its contents change. Returns ``dst``.
+    """
+    with open(src, "rb") as source, open(dst, "wb") as target:
+        shutil.copyfileobj(source, target, 1024 * 256)
+        target.flush()
+        try:
+            os.fsync(target.fileno())
+        except OSError:
+            pass
+    try:
+        os.remove(src)
+    except OSError:
+        pass
+    return dst
+
+
+def install_exfat_replace_guard():
+    """Make ``os.replace`` safe on exFAT (Windows). Idempotent; no-op elsewhere."""
+    if not IS_WINDOWS:
+        return False
+    if getattr(os.replace, "_hoststick_exfat_guard", False):
+        return True
+
+    real_replace = os.replace
+
+    def guarded_replace(src, dst, *args, **kwargs):
+        try:
+            if (
+                isinstance(src, (str, bytes, os.PathLike))
+                and isinstance(dst, (str, bytes, os.PathLike))
+                and os.path.abspath(os.fspath(src))
+                != os.path.abspath(os.fspath(dst))
+                and os.path.isfile(src)
+                and not os.path.isdir(dst)
+                and is_fat_filesystem(dst)
+            ):
+                return replace_via_copy(src, dst)
+        except Exception:
+            pass
+        return real_replace(src, dst, *args, **kwargs)
+
+    guarded_replace._hoststick_exfat_guard = True
+    os.replace = guarded_replace
+    return True
+
+
+# Patch as soon as this module is imported - every HostStick process imports it.
+install_exfat_replace_guard()
