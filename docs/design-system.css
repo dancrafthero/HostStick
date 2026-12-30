@@ -1,0 +1,68 @@
+.sw {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--tile);
+}
+.sw i {
+  display: block;
+  height: 56px;
+  border-radius: var(--r-control);
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px var(--line);
+  margin-bottom: var(--caption);
+}
+.ladder {
+  display: grid;
+  gap: var(--control);
+}
+.ladder li {
+  display: grid;
+  grid-template-columns: 74px 52px 48px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--tile);
+}
+.ladder i {
+  display: block;
+  height: 16px;
+  background: var(--ink);
+  width: var(--w);
+}
+.spec {
+  display: grid;
+  grid-template-columns: minmax(0, 170px) minmax(0, 1fr);
+  gap: var(--control) var(--panel);
+  padding: var(--panel) 0;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+.spec:first-child {
+  border-top: 0;
+}
+@media (max-width: 640px) {
+  .spec {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--page);
+  box-sizing: content-box;
+}
+.scroll-x {
+  overflow-x: auto;
+  margin-top: var(--tile);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table :is(th, td) {
+  padding: var(--control) var(--panel) var(--control) 0;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+.table th {
+  border-top: 0;
+  font-weight: 650;
+}

@@ -171,6 +171,19 @@ class BackupManager:
             raise ValueError("Backup contains an unsafe path.")
         return name
 
+    @staticmethod
+    def _mark_stopped(root):
+        """A backup made while the server ran says RUNNING. Nothing runs after
+        a restore, and the old state would be shown as a crash."""
+        path = Path(root) / "server.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return
+        if isinstance(data, dict) and data.get("state", "STOPPED") != "STOPPED":
+            data["state"] = "STOPPED"
+            path.write_text(json.dumps(data, indent=4), encoding="utf-8")
+
     def restore_backup(self, name, backup_id):
         if self.controller is not None:
             state = self.controller.status(name)["state"]
@@ -203,6 +216,8 @@ class BackupManager:
                         target.parent.mkdir(parents=True, exist_ok=True)
                         with zf.open(member, "r") as src, target.open("wb") as dst:
                             shutil.copyfileobj(src, dst, 1024 * 1024)
+
+            self._mark_stopped(staging)
 
             if root.exists():
                 root.rename(old_dir)
