@@ -1,0 +1,493 @@
+/* Server tabs: players, mods, files, backups, settings. Tokens only. */
+.st-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section);
+}
+.st-add-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--control);
+}
+.st-err:empty {
+  display: none;
+}
+.st-err {
+  color: var(--bad-ink);
+  font: 400 var(--t-small) var(--font);
+  overflow-wrap: anywhere;
+}
+.row .strong + .small,
+.st-m-name .small {
+  display: block;
+}
+.st-find {
+  position: relative;
+  flex: 0 1 320px;
+  min-width: 0;
+}
+.st-find svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+  pointer-events: none;
+}
+.st-find .input {
+  padding-left: 36px;
+}
+.savebar > .grow {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.savebar .cluster {
+  margin-left: auto;
+}
+.st-set-page .set,
+.st-mod,
+.st-file {
+  scroll-margin-bottom: 88px;
+}
+
+/* Row menu */
+.st-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: var(--caption);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--lift);
+  min-width: 180px;
+}
+.st-menu:popover-open {
+  display: grid;
+}
+.st-menu button {
+  min-height: var(--hit);
+  padding: 0 var(--tile);
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.st-menu button:hover,
+.st-menu button:focus {
+  background: var(--tonal);
+}
+.st-menu .bad {
+  color: var(--bad-ink);
+}
+
+/* Mods */
+.st-mod {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 180px) 72px var(--hit);
+  gap: 0 var(--panel);
+  align-items: center;
+  padding: var(--control) 0;
+  min-height: 60px;
+}
+.st-mod .strong,
+.st-m-ver {
+  overflow-wrap: anywhere;
+}
+.st-m-ver,
+.st-m-size {
+  color: var(--soft);
+}
+.st-m-size {
+  text-align: right;
+}
+.mod-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--r-control);
+  background: var(--well);
+  color: var(--soft);
+  object-fit: cover;
+}
+.mod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+  gap: var(--panel);
+}
+.mod-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: var(--tile);
+  padding: var(--panel);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.mod-head {
+  align-self: center;
+}
+.mod-head h3 {
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mod-text {
+  grid-column: 1 / -1;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  align-self: start;
+}
+.mod-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tile);
+  min-height: var(--hit);
+}
+.mod-foot a {
+  color: var(--soft);
+  text-underline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .st-mod {
+    grid-template-columns: 40px minmax(0, 1fr) var(--hit);
+    gap: var(--caption) var(--control);
+  }
+  .st-m-name {
+    grid-column: 2;
+  }
+  .st-m-ver {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .st-m-size {
+    display: none;
+  }
+  .st-m-ver {
+    font: 400 var(--t-small) var(--font);
+  }
+  .st-mod > .btn {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .st-find {
+    flex-basis: 100%;
+  }
+}
+
+/* Files */
+.st-crumbs {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.st-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--control);
+}
+.st-crumbs li {
+  display: flex;
+  gap: var(--control);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--hit);
+  overflow-wrap: anywhere;
+}
+.st-crumbs li + li::before {
+  content: '/';
+  color: var(--muted);
+}
+.st-crumbs .link {
+  text-align: left;
+  min-height: var(--hit);
+  overflow-wrap: anywhere;
+}
+.st-crumbs [aria-current] {
+  font-weight: 650;
+}
+.st-file {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 90px 150px var(--hit);
+  gap: 0 var(--tile);
+  align-items: center;
+  min-height: 48px;
+  padding: var(--caption) 0;
+}
+.st-file > svg {
+  color: var(--soft);
+}
+.st-f-name {
+  overflow-wrap: anywhere;
+}
+.st-f-name .link {
+  min-height: var(--hit);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.st-f-size {
+  text-align: right;
+}
+.st-f-size,
+.st-f-when {
+  color: var(--soft);
+}
+.st-f-when {
+  padding-left: var(--panel);
+}
+.st-editor {
+  min-height: 460px;
+  padding: var(--panel);
+  font: 400 var(--t-code) var(--mono);
+  resize: vertical;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+@media (max-width: 720px) {
+  .st-file {
+    grid-template-columns: 20px auto minmax(0, 1fr) var(--hit);
+    padding: var(--control) 0;
+  }
+  .st-f-name {
+    grid-column: 2 / 4;
+  }
+  .st-f-name .link {
+    min-height: 28px;
+  }
+  .st-f-size {
+    grid-column: 2;
+    text-align: left;
+  }
+  .st-f-when {
+    padding: 0;
+    grid-column: 3;
+  }
+  .st-f-size,
+  .st-f-when {
+    grid-row: 2;
+    font: 400 var(--t-small) var(--font);
+  }
+  .st-file > svg {
+    grid-row: 1;
+  }
+  .st-file > .btn {
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+  .st-editor {
+    min-height: 380px;
+  }
+}
+
+/* Backups */
+@media (max-width: 720px) {
+}
+
+/* Settings */
+.st-set-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--page);
+  align-items: start;
+}
+.st-set-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section);
+  min-width: 0;
+}
+.st-index {
+  display: none;
+}
+.st-set-group {
+  scroll-margin-top: 72px;
+}
+.st-set-group h2 {
+  margin-bottom: var(--caption);
+  outline-offset: 4px;
+}
+@media (min-width: 1180px) {
+  .st-set-page {
+    grid-template-columns: minmax(0, 1fr) 180px;
+  }
+  .st-index {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 32px;
+  }
+  .st-set-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .st-set-group {
+    scroll-margin-top: 32px;
+  }
+}
+.st-index button {
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  text-align: left;
+  cursor: pointer;
+}
+.st-index button:hover {
+  color: var(--ink);
+}
+.st-index [aria-current] {
+  color: var(--ink);
+  font-weight: 650;
+}
+.setting .hint {
+  max-width: 62ch;
+}
+.st-wide .setting {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.st-ctl-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--caption);
+  width: 100%;
+  justify-items: end;
+}
+.st-ctl-in .st-err {
+  width: 100%;
+}
+.st-num {
+  display: grid;
+  grid-template-columns: 110px 48px;
+  gap: var(--control);
+  align-items: center;
+}
+.st-num:not(:has(span)) {
+  grid-template-columns: 110px;
+}
+.setting .copy {
+  min-width: 0;
+}
+.setting .copy code {
+  white-space: normal;
+}
+.st-warn-t {
+  color: var(--warn-ink);
+}
+.st-mem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  gap: var(--tile);
+  align-items: center;
+  width: 100%;
+}
+.st-mem input {
+  width: 100%;
+  height: var(--hit);
+  margin: 0;
+  accent-color: var(--act);
+}
+.st-mem output {
+  font-weight: 650;
+  text-align: right;
+}
+@media (max-width: 560px) {
+  .setting:not(.bool),
+  .st-wide .setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .setting.st-act {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .setting:not(.bool) .st-ctl-in {
+    justify-items: start;
+  }
+  .savebar {
+    bottom: 8px;
+  }
+  .savebar .cluster {
+    width: 100%;
+  }
+  .savebar .btn {
+    flex: 1;
+  }
+}
+/* The bar that saves always sits at the bottom of the window, and a toast never covers it. */
+.main:has(.savebar:not([hidden])) {
+  padding-bottom: 16px;
+}
+.page:has(> .savebar:not([hidden])) {
+  min-height: calc(100dvh - 48px);
+  grid-template-rows: auto 1fr auto;
+}
+.page:has(> .savebar) > section {
+  align-content: start;
+}
+body:has(.savebar:not([hidden])) .toasts {
+  bottom: 84px;
+  z-index: 3;
+}
+@media (max-width: 860px) {
+  .page:has(> .savebar:not([hidden])) {
+    min-height: calc(100dvh - 92px);
+  }
+}
+@media (max-width: 560px) {
+  .main:has(.savebar:not([hidden])) {
+    padding-bottom: 8px;
+  }
+  body:has(.savebar:not([hidden])) .toasts {
+    bottom: 152px;
+  }
+}
+html:has(.savebar:not([hidden])) {
+  scroll-padding-bottom: 120px;
+}
+@media (min-width: 721px) {
+  .st-find {
+    width: 320px;
+    max-width: 100%;
+  }
+}
+/* Descriptions come from strangers and can be long. The list shows the start, the card and Modrinth show more. */
+.st-m-name .small {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 720px) {
+  .st-m-name .small {
+    -webkit-line-clamp: 2;
+  }
+  .st-mod > .mod-ic {
+    align-self: start;
+    margin-top: var(--caption);
+  }
+}
+.crop {
+  width: 256px;
+  height: 256px;
+  max-width: 100%;
+  justify-self: center;
+  border-radius: var(--r-panel);
+  background: var(--well);
+  cursor: grab;
+  touch-action: none;
+}
+.crop:active {
+  cursor: grabbing;
+}

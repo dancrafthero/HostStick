@@ -1,0 +1,130 @@
+/* HostStick design tokens. Nothing outside this file may contain a raw color, size or radius. */
+@font-face {
+  font-family: 'Hyperlegible';
+  src: url(../fonts/next.woff2) format('woff2');
+  font-weight: 200 800;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Hyperlegible Mono';
+  src: url(../fonts/mono.woff2) format('woff2');
+  font-weight: 200 800;
+  font-display: block;
+}
+:root {
+  color-scheme: light;
+  /* Surfaces: the drive's plastic, green-tinted. Depth comes from tone, not from outlines. */
+  --canvas: #e6ebe4;
+  --surface: #f4f7f2;
+  --raised: #ffffff;
+  --well: #dbe2d9;
+  --line: #cbd4c9;
+  --tonal: #d3dcd1;
+  --tonal-hover: #c6d1c4;
+  --ink: #16201a;
+  --soft: #435047;
+  --muted: #59675d;
+  /* The one action to take is ink. */
+  --act: #16201a;
+  --act-ink: #f4f7f2;
+  --act-hover: #2b3830;
+  /* Green is the LED. It means: something is running. It is never decoration, a link or a button. */
+  --live: #1c9a4c;
+
+  --warn: #a96700;
+  --warn-ink: #7d4c00;
+  --warn-fill: #f6e7c8;
+  --bad: #c8372d;
+  --bad-ink: #a3261d;
+  --bad-fill: #f8dfda;
+  --focus: #1f5fd0;
+  /* What lies on the drive. Used by the stick and nowhere else. */
+  --d-worlds: #b9703a;
+  --d-backups: #4f83bd;
+  --d-mods: #8d6fb0;
+  --d-software: #c0a23c;
+  --d-other: #87958b;
+  --shell: #26332b;
+  --shell-edge: #1a241e;
+  --shell-ink: #dfe8e1;
+  --metal: #aeb8b1;
+  --metal-dark: #7f8b83;
+  --free: #3a4a40;
+  --lamp: #61f28b;
+  --term: #18211c;
+  --term-ink: #d9e4dc;
+  --term-dim: #94a59a;
+  --term-warn: #e9bd62;
+  --term-bad: #ff9a8e;
+  --veil: rgb(16 24 19 / 0.5);
+  --lift: 0 2px 5px rgb(22 32 26 / 0.16);
+  /* Type. 13 px is the floor. */
+  --font: 'Hyperlegible', system-ui, sans-serif;
+  --mono: 'Hyperlegible Mono', ui-monospace, monospace;
+  --t-small: 13px/20px;
+  --t-code: 14px/22px;
+  --t-body: 15px/22px;
+  --t-section: 18px/24px;
+  --t-title: 26px/32px;
+  --t-address: 24px/32px;
+  /* Distance grows with the boundary it crosses. Radius grows with the part: mark, inner, control, panel. */
+  --caption: 4px;
+  --control: 8px;
+  --tile: 12px;
+  --panel: 16px;
+  --group: 20px;
+  --section: 32px;
+  --page: 40px;
+  --r-mark: 2px;
+  --r-inner: 4px;
+  --r-control: 6px;
+  --r-panel: 10px;
+  --hit: 36px;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #141c17;
+  --surface: #1c2620;
+  --raised: #26332b;
+  --well: #101713;
+  --line: #314037;
+  --tonal: #2a372f;
+  --tonal-hover: #35443b;
+  --ink: #e8f0ea;
+  --soft: #bccabf;
+  --muted: #9aaa9f;
+  --act: #e8f0ea;
+  --act-ink: #141c17;
+  --act-hover: #cddad1;
+  --live: #61f28b;
+
+  --warn: #e9bd62;
+  --warn-ink: #efc979;
+  --warn-fill: #372e19;
+  --bad: #f07f73;
+  --bad-ink: #ff9a8e;
+  --bad-fill: #3d2320;
+  --focus: #8db8ff;
+  --d-worlds: #d08a55;
+  --d-backups: #6c9fd6;
+  --d-mods: #a98bcb;
+  --d-software: #d6ba5a;
+  --d-other: #8b998f;
+  --shell: #2f3e35;
+  --shell-edge: #3d4e44;
+  --shell-ink: #dfe8e1;
+  --metal: #a3aea7;
+  --metal-dark: #6d7a72;
+  --free: #1a241e;
+  --term: #0f1511;
+  --veil: rgb(6 10 8 / 0.62);
+  --lift: 0 2px 5px rgb(0 0 0 / 0.35);
+}
+@media (pointer: coarse), (max-width: 720px) {
+  :root {
+    --hit: 44px;
+    --section: 28px;
+    --page: 16px;
+    --t-address: 18px/28px;
+  }
+}

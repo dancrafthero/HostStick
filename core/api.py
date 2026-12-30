@@ -49,6 +49,7 @@ try:
     from core.players import PlayerManager
     from core.playerlists import PlayerListManager
     from core.scheduler import Scheduler
+    from core.usage import drive_usage
     from core.storage import list_storage_devices, set_backup_destination
     from core.servers import ServerManager
     from core.controller import ServerController
@@ -72,6 +73,7 @@ except ImportError:
     from steamcmd import InstallManager
     from players import PlayerManager
     from scheduler import Scheduler
+    from usage import drive_usage
     from storage import list_storage_devices, set_backup_destination
     from servers import ServerManager
     from controller import ServerController
@@ -2398,6 +2400,10 @@ class HostStickAPI:
                         self.send_json(api.get_storage())
                         return
 
+                    if path == "/api/usage":
+                        self.send_json(drive_usage())
+                        return
+
                     if path == "/api/schedules":
                         self.send_json(api.scheduler.snapshot())
                         return
@@ -2932,6 +2938,19 @@ class HostStickAPI:
                         and upload_parts[1] == "rename"
                     ):
                         rename_data = self.read_json()
+
+                        # {path, new_name} renames a file inside the server,
+                        # {name} renames the server itself.
+                        if "new_name" in rename_data:
+                            self.send_json(
+                                api.rename_file(
+                                    upload_parts[0],
+                                    rename_data.get("path", ""),
+                                    rename_data.get("new_name", ""),
+                                )
+                            )
+                            return
+
                         self.send_json(
                             api.rename_server(
                                 upload_parts[0],

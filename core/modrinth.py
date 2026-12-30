@@ -232,8 +232,6 @@ class ModrinthManager:
     def search(self, name, query):
         server, root, folder, version, kind, loader, folder_name, label = self._server(name)
         query = str(query or "").strip()
-        if len(query) < 2:
-            return {"hits": [], "message": "Enter at least two characters to search Modrinth."}
         if len(query) > 120:
             raise ValueError("Search text is too long.")
         if not self._support(version, kind, loader)["supported"]:
@@ -254,7 +252,8 @@ class ModrinthManager:
                 "query": query,
                 "facets": facets,
                 "limit": "20",
-                "index": "relevance",
+                # Without a search text, show what most people download.
+                "index": "relevance" if query else "downloads",
             }
         )
         result = self._json(url)
