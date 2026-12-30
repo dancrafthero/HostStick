@@ -74,6 +74,16 @@ class PanelAuth:
     def has_password(self):
         return bool(self._load().get("password"))
 
+    def lan_requires_password(self):
+        """Whether LAN (non-loopback) panel access needs the password."""
+        return bool(self._load().get("lan_requires_password"))
+
+    def set_lan_requires_password(self, required):
+        data = self._load()
+        data["lan_requires_password"] = bool(required)
+        self._save(data)
+        return data["lan_requires_password"]
+
     def set_password(self, password):
         password = str(password or "")
         if len(password) < 6:

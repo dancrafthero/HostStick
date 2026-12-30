@@ -570,6 +570,7 @@ class HostStickAPI:
         """Combined relay + tunnel-agent status for the panel."""
         status = self.relay.status(self._relay_tunnels())
         status["remote_password_set"] = self.panel_auth.has_password()
+        status["lan_requires_password"] = self.panel_auth.lan_requires_password()
         status["tunnels"] = status.get("tunnels", [])
         return self._json_safe(status)
 
@@ -630,6 +631,32 @@ class HostStickAPI:
         except PanelAuthError as error:
             return {"success": False, "error": str(error)}
         return {"success": True}
+
+    def set_lan_password(self, data):
+        """Turn the "require the password on the LAN too" switch on or off."""
+        data = data or {}
+        enabled = bool(data.get("enabled"))
+        password = str(data.get("password") or "")
+
+        if enabled and not self.panel_auth.has_password() and len(password) < 6:
+            return {
+                "success": False,
+                "error": (
+                    "Set an admin password first (at least 6 characters)."
+                ),
+            }
+
+        if password:
+            try:
+                self.panel_auth.set_password(password)
+            except PanelAuthError as error:
+                return {"success": False, "error": str(error)}
+
+        self.panel_auth.set_lan_requires_password(enabled)
+        return {
+            "success": True,
+            "lan_requires_password": self.panel_auth.lan_requires_password(),
+        }
 
     def remote_status(self, token=None):
         return {
@@ -2138,20 +2165,35 @@ class HostStickAPI:
             def _remote_authed(self):
                 return api.panel_auth.verify_token(self._remote_token())
 
+            def _is_loopback(self):
+                try:
+                    host = self.client_address[0]
+                except (IndexError, TypeError):
+                    host = ""
+                return host in ("", "127.0.0.1", "::1", "localhost")
+
+            def _lan_gated(self):
+                # LAN (non-loopback) access needs the password only while the
+                # owner has that switch on.
+                return (
+                    api.panel_auth.lan_requires_password()
+                    and not self._is_loopback()
+                )
+
             def require_auth(self):
                 """Panel API access control.
 
-                Local (loopback) and LAN requests stay open. Requests that
-                arrive on the password-gated remote listener (the tunnel
-                entry on loopback port 64003) must carry a valid session
-                cookie obtained from the panel password.
+                Local (loopback) stays open. The relay entry (loopback port
+                64003) always needs the password. The LAN (any non-loopback
+                client) also needs it when "require the password on this
+                network" is on.
                 """
-                if not remote:
+                if not remote and not self._lan_gated():
                     return True
                 if self._remote_authed():
                     return True
                 self.send_error_json(
-                    "Remote access requires the panel password.", 401
+                    "Panel access requires the password on this network.", 401
                 )
                 return False
 
@@ -2246,9 +2288,15 @@ class HostStickAPI:
                     or "application/octet-stream"
                 )
 
-                # Mark HTML served on the password-gated remote listener so the
-                # SPA knows to require a per-tab session token.
-                if remote and "text/html" in content_type:
+                # Mark HTML so the SPA knows to require a per-tab session
+                # token: on the relay listener, or on a LAN-gated request.
+                if (
+                    remote
+                    or (
+                        api.panel_auth.lan_requires_password()
+                        and not self._is_loopback()
+                    )
+                ) and "text/html" in content_type:
                     body = body.replace(
                         b"</head>",
                         b"<script>window.__SBX_REMOTE__=true;</script></head>",
@@ -2806,6 +2854,10 @@ class HostStickAPI:
                         return
 
                     if not self.require_auth():
+                        return
+
+                    if path == "/api/remote/require-lan":
+                        self.send_json(api.set_lan_password(self.read_json()))
                         return
 
                     if path == "/api/relay/connect":
