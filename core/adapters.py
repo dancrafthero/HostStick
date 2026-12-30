@@ -2,6 +2,7 @@
 
 import os
 import re
+import json
 import shutil
 import subprocess
 from dataclasses import dataclass, field
@@ -318,12 +319,16 @@ class MinecraftAdapter(ServerAdapter):
             required = self.minecraft.required_java(version)
             major = system_java_major(found)
             if major is not None and major < required:
+                if java_platform().startswith("windows"):
+                    hint = "'tools\\fetch-java.ps1'"
+                else:
+                    hint = "'tools/fetch-java.sh'"
                 raise RuntimeError(
                     f"Minecraft {version} needs Java {required}, but the Java "
                     f"on this computer is Java {major}, and no bundled Java "
-                    f"{required} was found. Add Java {required} with "
-                    f"'tools/fetch-java' (or install Java {required} on this "
-                    f"computer), then start the server again."
+                    f"{required} or newer was found. Add Java {required} with "
+                    f"{hint} (or install Java {required} on this computer), "
+                    f"then start the server again."
                 )
             return Path(found)
 
@@ -340,6 +345,19 @@ class MinecraftAdapter(ServerAdapter):
         version = (
             self._minecraft_version()
         )
+
+        if self.software.native(software):
+
+            executable = self.software.executable(software, version)
+
+            if not executable or not Path(executable).is_file():
+
+                raise RuntimeError(
+                    f"{software.title()} {version} is not installed for "
+                    f"server '{self.server.name}'."
+                )
+
+            return True
 
         if not self.software.is_installed(software, version):
             raise RuntimeError(
@@ -393,6 +411,14 @@ class MinecraftAdapter(ServerAdapter):
         version = (
             self._minecraft_version()
         )
+
+        software = str(
+            getattr(self.server, "software", "vanilla") or "vanilla"
+        ).strip().lower()
+
+        if self.software.native(software):
+            self.software.prepare_native(self.server.name, software, version)
+            return
 
         secure = bool(getattr(self.server, "secure_access", False))
 
@@ -456,6 +482,36 @@ class MinecraftAdapter(ServerAdapter):
             )
 
     def get_launch_configuration(self):
+
+        software = str(
+            getattr(self.server, "software", "vanilla") or "vanilla"
+        ).strip().lower()
+
+        directory = Path(
+            self.server.directory
+        )
+
+        if self.software.native(software):
+            meta_path = directory / "hoststick-native.json"
+            executable_name = None
+            try:
+                executable_name = json.loads(
+                    meta_path.read_text(encoding="utf-8")
+                ).get("executable")
+            except (OSError, ValueError):
+                executable_name = None
+
+            if not executable_name:
+                raise RuntimeError(
+                    f"The {software.title()} server binary is missing. "
+                    "Reinstall it from the Versions page, then start again."
+                )
+
+            return LaunchConfiguration(
+                command=[str(directory / executable_name)],
+                working_directory=str(directory),
+                log_file=str(directory / "server.log"),
+            )
 
         version = (
             self._minecraft_version()

@@ -1658,6 +1658,191 @@ class SpongeProvider(Provider):
         return self._result(version)
 
 
+# ---------------------------------------------------------------------------
+# Native (non-Java) servers.
+#
+# Pumpkin and Soulshale are Rust implementations that ship a per-platform
+# binary. They do not use a JRE, server.properties or Modrinth, so HostStick
+# stores the binary and launches it directly. Treated as experimental.
+# ---------------------------------------------------------------------------
+
+NATIVE_SOFTWARE = {
+    "pumpkin": {
+        "label": "Pumpkin",
+        "repo": "Pumpkin-MC/Pumpkin",
+        "kind": "exact",
+        "assets": {
+            "linux-x64": "pumpkin-X64-Linux",
+            "linux-arm64": "pumpkin-ARM64-Linux",
+            "windows-x64": "pumpkin-X64-Windows.exe",
+            "macosx-arm64": "pumpkin-ARM64-macOS",
+        },
+    },
+    "soulshale": {
+        "label": "Soulshale",
+        "repo": "hthoene/soulshale",
+        "kind": "suffix",
+        "assets": {
+            "linux-x64": "-linux-x86_64",
+            "linux-arm64": "-linux-aarch64",
+            "windows-x64": "-windows-x86_64.exe",
+            "macosx-x64": "-macos-x86_64",
+            "macosx-arm64": "-macos-aarch64",
+        },
+    },
+}
+
+
+class NativeProvider(Provider):
+    """A server that ships a native binary instead of a Java jar."""
+
+    def __init__(self, software):
+        self.software = software
+        self.spec = NATIVE_SOFTWARE[software]
+        self.label = self.spec["label"]
+        self.root = SOFTWARE_DIR / software
+        self.root.mkdir(parents=True, exist_ok=True)
+        self._releases_cache = None
+
+    # -- catalogue -------------------------------------------------------
+    def _releases(self):
+        if self._releases_cache is not None:
+            return self._releases_cache
+        url = (
+            f"https://api.github.com/repos/{self.spec['repo']}"
+            "/releases?per_page=30"
+        )
+        try:
+            payload = json.loads(_get(url).decode("utf-8"))
+        except (ValueError, SoftwareError) as exc:
+            raise SoftwareError(
+                f"Could not read {self.label} releases: {exc}"
+            ) from exc
+        if not isinstance(payload, list):
+            raise SoftwareError(f"Unexpected {self.label} release list.")
+        self._releases_cache = payload
+        return payload
+
+    def _platform(self):
+        try:
+            from core.compat import java_platform
+            return java_platform()
+        except Exception:
+            return ""
+
+    def _pick_asset(self, assets, platform):
+        table = self.spec.get("assets") or {}
+        if platform not in table:
+            return None
+        target = table[platform]
+        if self.spec.get("kind") == "exact":
+            for asset in assets:
+                if str(asset.get("name")) == target:
+                    return asset
+            return None
+        # Suffix match, ignoring archives and jars.
+        for asset in assets:
+            name = str(asset.get("name", ""))
+            if name.endswith(target) and not name.endswith(
+                (".jar", ".tar.xz", ".tar.gz", ".zip", ".json")
+            ):
+                return asset
+        return None
+
+    def list_versions(self):
+        platform = self._platform()
+        result = []
+        for release in self._releases():
+            tag = str(release.get("tag_name") or "").strip()
+            if not tag:
+                continue
+            asset = self._pick_asset(release.get("assets") or [], platform)
+            if asset is None:
+                continue
+            result.append({
+                "id": tag,
+                "version": tag,
+                "type": "beta" if release.get("prerelease") else "release",
+                "stable": not release.get("prerelease"),
+                "installed": self.is_installed(tag),
+                "software": self.software,
+                "software_label": self.label,
+                "size_bytes": int(asset.get("size") or 0),
+                "native": True,
+            })
+        return result
+
+    def _destination(self, version):
+        return self.root / _safe_version(version)
+
+    def executable(self, version):
+        meta = self.metadata(version)
+        try:
+            name = str(json.loads(meta.read_text(encoding="utf-8")).get("executable") or "")
+        except (OSError, ValueError):
+            return None
+        if not name:
+            return None
+        return self._destination(version) / name
+
+    def is_installed(self, version):
+        try:
+            path = self.executable(version)
+        except SoftwareError:
+            return False
+        return bool(path and path.is_file() and path.stat().st_size > 100000)
+
+    def install_version(self, version):
+        version = _safe_version(version)
+        platform = self._platform()
+        release = None
+        for item in self._releases():
+            if str(item.get("tag_name")) == version:
+                release = item
+                break
+        if release is None:
+            raise SoftwareError(
+                f"{self.label} version '{version}' was not found."
+            )
+        asset = self._pick_asset(release.get("assets") or [], platform)
+        if asset is None:
+            raise SoftwareError(
+                f"{self.label} does not publish a build for this platform "
+                f"({platform or 'unknown'})."
+            )
+        destination_dir = self._destination(version)
+        destination_dir.mkdir(parents=True, exist_ok=True)
+        filename = str(asset["name"])
+        target = destination_dir / filename
+        _download(
+            str(asset["browser_download_url"]), target, minimum=100000
+        )
+        try:
+            target.chmod(0o755)
+        except OSError:
+            pass
+        self.write_metadata(version, {
+            "executable": filename,
+            "platform": platform,
+            "asset": filename,
+            "download_url": str(asset["browser_download_url"]),
+            "sha256": _sha256(target),
+            "size_bytes": target.stat().st_size,
+        })
+        return {
+            "software": self.software,
+            "minecraft_version": version,
+            "version": version,
+            "installed": True,
+            "native": True,
+            "executable": str(target),
+        }
+
+    def source_jar(self, version):
+        # Native servers have no Java jar.
+        return None
+
+
 class SoftwareCatalog:
     """Single dispatch point used by the panel API."""
 
@@ -1676,18 +1861,24 @@ class SoftwareCatalog:
             "neoforge": NeoForgeProvider(),
             "sponge": SpongeProvider(),
             "purpur": PurpurProvider(),
+            "pumpkin": NativeProvider("pumpkin"),
+            "soulshale": NativeProvider("soulshale"),
         }
 
     @staticmethod
     def supported():
         return (
             "vanilla", "paper", "purpur", "fabric", "spigot", "bukkit",
-            "forge", "neoforge", "sponge",
+            "forge", "neoforge", "sponge", "pumpkin", "soulshale",
         )
 
     @staticmethod
     def tree_based(software):
         return software in ("forge", "neoforge")
+
+    @staticmethod
+    def native(software):
+        return str(software or "").lower() in NATIVE_SOFTWARE
 
     def list_versions(self, software):
         software = str(software or "vanilla").lower()
@@ -1794,6 +1985,42 @@ class SoftwareCatalog:
         if provider is not None:
             return provider.source_jar(version)
         return None
+
+    def executable(self, software, version):
+        software = str(software or "").lower()
+        provider = self.providers.get(software)
+        if provider is None or not self.native(software):
+            return None
+        return provider.executable(version)
+
+    def prepare_native(self, name, software, version):
+        """Copy a native server binary into the server folder and record it."""
+        software = str(software or "").lower()
+        provider = self.providers.get(software)
+        if provider is None or not self.native(software):
+            raise SoftwareError(f"'{software}' is not a native server.")
+        source = provider.executable(version)
+        if source is None or not Path(source).is_file():
+            raise SoftwareError(
+                f"{provider.label} {version} is not installed yet."
+            )
+        directory = ROOT / "servers" / str(name)
+        directory.mkdir(parents=True, exist_ok=True)
+        destination = directory / Path(source).name
+        shutil.copy2(source, destination)
+        try:
+            destination.chmod(0o755)
+        except OSError:
+            pass
+        meta = {
+            "software": software,
+            "version": str(version),
+            "executable": Path(source).name,
+        }
+        (directory / "hoststick-native.json").write_text(
+            json.dumps(meta, indent=2) + "\n", encoding="utf-8"
+        )
+        return meta
 
     def source_dir(self, software, version):
         software = str(software or "vanilla").lower()

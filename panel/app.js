@@ -1622,12 +1622,14 @@ function renderServerDetail(
         !tabsAllowed
         || tabsAllowed.includes(id);
 
+    const native = isNativeSoftware(server);
+
     let activeTab =
         state.currentServerTab;
 
     if (
-        tabsAllowed
-        && !tabsAllowed.includes(activeTab)
+        (tabsAllowed && !tabsAllowed.includes(activeTab))
+        || (native && JAVA_ONLY_TABS.has(activeTab))
     ) {
 
         activeTab = "overview";
@@ -1711,7 +1713,8 @@ function renderServerDetail(
     ];
 
     let tabsHtml = '<div class="server-tabs">' + tabDefs
-        .filter(entry => tabVisible(entry[0]))
+        .filter(entry => tabVisible(entry[0])
+            && !(native && JAVA_ONLY_TABS.has(entry[0])))
         .map(
             entry => '<button class="server-tab '
                 + (activeTab === entry[0] ? "active" : "")
@@ -2553,7 +2556,9 @@ function softwareLabel(software) {
         bukkit: "Bukkit",
         forge: "Forge",
         neoforge: "NeoForge",
-        sponge: "Sponge"
+        sponge: "Sponge",
+        pumpkin: "Pumpkin",
+        soulshale: "Soulshale"
     };
 
     return labels[software] || software;
@@ -7165,6 +7170,15 @@ STATEFUL_DETAIL_TABS.add("players");
 
 function isMinecraft(server) {
     return (server.type || server.server_type) === "minecraft";
+}
+
+// Non-Java (native) Minecraft servers: they ignore server.properties, game
+// rules, Modrinth and the vanilla player files, so those tabs are hidden.
+const NATIVE_SOFTWARE = new Set(["pumpkin", "soulshale"]);
+const JAVA_ONLY_TABS = new Set(["configuration", "gamerules", "players"]);
+
+function isNativeSoftware(server) {
+    return NATIVE_SOFTWARE.has(String((server && server.software) || "").toLowerCase());
 }
 
 function errText(error) {

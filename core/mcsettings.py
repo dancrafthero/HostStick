@@ -1152,6 +1152,13 @@ class MinecraftSettings:
         if server.server_type != "minecraft":
             raise ValueError("These settings are only available for Minecraft servers.")
 
+        if str(getattr(server, "software", "") or "").lower() in (
+            "pumpkin", "soulshale"
+        ):
+            raise ValueError(
+                "Settings are not available for this server software."
+            )
+
         return server
 
     def _properties_file(self, server):

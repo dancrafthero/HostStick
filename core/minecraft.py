@@ -134,18 +134,54 @@ class MinecraftManager:
             version
         )
 
-        platform_dir = (
+        platform_root = (
             JAVA_ROOT /
-            platform_name /
-            str(required)
+            platform_name
         )
 
-        if not platform_dir.exists():
+        # Prefer the exact required version, but a newer bundled JRE can run
+        # older bytecode, so fall back to the closest newer one, then the
+        # newest available. This means a drive that shipped (say) Java 25 still
+        # runs a server that asks for Java 21.
+        available = []
+
+        if platform_root.exists():
+
+            for child in platform_root.iterdir():
+
+                if child.is_dir() and child.name.isdigit():
+
+                    available.append(int(child.name))
+
+        chosen = None
+
+        if required in available:
+
+            chosen = required
+
+        else:
+
+            newer = sorted(
+                number
+                for number in available
+                if number >= required
+            )
+
+            if newer:
+
+                chosen = newer[0]
+
+        if chosen is None:
 
             raise FileNotFoundError(
                 f"Java {required} runtime is not installed "
                 f"for {platform_name}."
             )
+
+        platform_dir = (
+            platform_root /
+            str(chosen)
+        )
 
         executable_names = []
 

@@ -852,11 +852,13 @@ class HostStickAPI:
 
             if not self.software.is_installed(software, version):
                 raise ValueError(
-                    f"{software.title()} for Minecraft {version} is not "
+                    f"{software.title()} {version} is not "
                     "installed. Install it from the Versions page first."
                 )
 
-            extra_properties = self._initial_properties(data, version)
+            # Native (non-Java) software has no server.properties to seed.
+            if not self.software.native(software):
+                extra_properties = self._initial_properties(data, version)
 
         server = self.server_manager.create_server(
             name=name,
@@ -874,21 +876,27 @@ class HostStickAPI:
 
         if server_type == "minecraft":
             try:
-                self.minecraft.prepare_server(
-                    name=server.name,
-                    version=server.version,
-                    port=server.port,
-                    memory_min=server.memory_min,
-                    memory_max=server.memory_max,
-                    management_port=server.management_port,
-                    extra_properties=extra_properties,
-                    source_jar=self.software.source_jar(
-                        server.software, server.version
-                    ),
-                    source_dir=self.software.source_dir(
-                        server.software, server.version
-                    ),
-                )
+                if self.software.native(server.software):
+                    # Non-Java server: copy the native binary into the folder.
+                    self.software.prepare_native(
+                        server.name, server.software, server.version
+                    )
+                else:
+                    self.minecraft.prepare_server(
+                        name=server.name,
+                        version=server.version,
+                        port=server.port,
+                        memory_min=server.memory_min,
+                        memory_max=server.memory_max,
+                        management_port=server.management_port,
+                        extra_properties=extra_properties,
+                        source_jar=self.software.source_jar(
+                            server.software, server.version
+                        ),
+                        source_dir=self.software.source_dir(
+                            server.software, server.version
+                        ),
+                    )
             except Exception:
                 try:
                     self.server_manager.delete_server(server.name)
