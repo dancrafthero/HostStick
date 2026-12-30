@@ -3801,17 +3801,30 @@ function relayPageHtml(r, info, access) {
 // Panel access: require the admin password on the LAN too (off by default).
 function lanAccessCardHtml(r) {
     const on = !!(r && r.lan_requires_password);
-    const hasPw = !!(r && r.remote_password_set);
     return '<article class="network-card network-card-wide">' +
-        '<div class="network-card-header"><div><span class="eyebrow">PANEL ACCESS</span><h3>Password on this network</h3></div>' +
-        '<span class="status-pill ' + (on ? '' : 'neutral') + '" id="lan-pill">' + (on ? 'REQUIRED' : 'OPEN') + '</span></div>' +
-        '<p class="muted">By default the panel is open to anyone on your Wi-Fi or local network. Turn this on to require the admin password there too. This computer (localhost) always stays open.</p>' +
-        '<label class="form-check cfg-check"><input type="checkbox" id="lan-require"' + (on ? ' checked' : '') + '><span><strong>Require the admin password on the local network</strong></span></label>' +
-        '<label class="form-field"><span>Admin password</span><input id="lan-pw" type="password" autocomplete="new-password" placeholder="' + (hasPw ? 'Set. Leave blank to keep it' : 'Choose one (min 6 chars)') + '"></label>' +
-        '<div class="relay-actions"><button class="primary-button" type="button" data-lan-save>Save</button></div>' +
-        '<div class="msg" id="lan-msg"></div>' +
+        '<div class="network-card-header"><div><span class="eyebrow">PANEL ACCESS</span><h3>Password on this network</h3></div></div>' +
+        '<label class="toggle-control"><input type="checkbox" id="lan-require"' + (on ? ' checked' : '') + '><span class="toggle-slider"></span><span>Require the admin password on the local network</span></label>' +
         '</article>';
 }
+
+document.addEventListener("change", async function (event) {
+    const input = event.target.closest("#lan-require");
+    if (!input) { return; }
+    const on = input.checked;
+    input.disabled = true;
+    try {
+        const res = await apiPost("/api/remote/require-lan", { enabled: on });
+        if (!res.success) { throw new Error(res.error || "Could not save."); }
+        toast("Panel access", on
+            ? "The panel now asks for the password on this network."
+            : "The panel is open on your local network again.");
+    } catch (error) {
+        input.checked = !on;
+        toast("Panel access", errText(error), "error");
+    } finally {
+        input.disabled = false;
+    }
+});
 
 function scopeLabel(scope) {
     if (scope === "relay") { return "Relay"; }
@@ -4144,30 +4157,6 @@ async function relaySetupConnect(btn) {
     }
 }
 
-async function relayLanSave() {
-    const msg = $("lan-msg");
-    const enabled = $("lan-require") ? $("lan-require").checked : false;
-    const password = ($("lan-pw") || {}).value || "";
-    const btn = document.querySelector("[data-lan-save]");
-
-    if (btn) { btn.disabled = true; }
-    if (msg) { msg.textContent = ""; }
-
-    try {
-        const res = await apiPost("/api/remote/require-lan", {
-            enabled: enabled, password: password
-        });
-        if (!res.success) { throw new Error(res.error || "Could not save."); }
-        toast("Panel access", enabled
-            ? "The panel now asks for the password on this network."
-            : "The panel is open on your local network again.");
-        await renderRelay();
-    } catch (error) {
-        if (msg) { msg.textContent = errText(error); }
-        if (btn) { btn.disabled = false; }
-    }
-}
-
 function openRelayLogModal() {
     apiGet("/api/relay/log").then(function (data) {
         const existing = $("relay-log-backdrop");
@@ -4225,11 +4214,6 @@ document.addEventListener("click", async function (event) {
         } catch (error) {
             toast("Relay", errText(error), "error");
         }
-        return;
-    }
-    if (event.target.closest("[data-lan-save]")) {
-        event.preventDefault();
-        relayLanSave();
         return;
     }
 });
