@@ -465,6 +465,17 @@ class MinecraftAdapter(ServerAdapter):
                 except OSError:
                     pass
 
+        # Keep Geyser's Bedrock port in step with the server port.
+        if software == "fabric-bedrock":
+            try:
+                self.software.write_geyser_config(
+                    Path(self.server.directory),
+                    int(getattr(self.server, "bedrock_port", 0)
+                        or (int(self.server.port) + 1)),
+                )
+            except Exception:
+                pass
+
         if not result[
             "eula_accepted"
         ]:

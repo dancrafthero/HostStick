@@ -284,6 +284,14 @@ class PlayerManager:
 
     # -- acting ------------------------------------------------------------
 
+    @staticmethod
+    def _floodgate_prefix(server):
+        """Floodgate prefixes Bedrock players' names (default '.'). A
+        'Fabric (bedrock support)' server runs Floodgate, so whitelist/op the
+        prefixed form too, or Bedrock players are refused."""
+        software = str(getattr(server, "software", "") or "").lower()
+        return "." if software == "fabric-bedrock" else ""
+
     def act(self, name, action, payload):
 
         if action not in ACTIONS:
@@ -404,6 +412,13 @@ class PlayerManager:
         offset = self._log_size(server)
         process.send(command)
 
+        # Floodgate Bedrock players join with a name prefix (default '.'), so
+        # whitelist that form too or they are refused.
+        if action == "whitelist_add":
+            prefix = self._floodgate_prefix(server)
+            if prefix and not player.startswith(prefix):
+                process.send(f"whitelist add {prefix}{player}")
+
         reply = self._log_since(server, offset)
 
         return reply or f"Sent: {command}"
@@ -508,6 +523,15 @@ class PlayerManager:
                 if str(e.get("name", "")).lower() != lowered
             ]
             entries.append({"uuid": player_uuid, "name": canonical})
+            # Floodgate prefixes Bedrock names (default '.'); whitelist it too.
+            prefix = self._floodgate_prefix(server)
+            if prefix and not canonical.startswith(prefix):
+                bed = prefix + canonical
+                if not any(
+                    str(e.get("name", "")).lower() == bed.lower()
+                    for e in entries
+                ):
+                    entries.append({"uuid": offline_uuid(bed), "name": bed})
             self._write_list(server, "whitelist", entries)
             return f"Added {canonical} to the whitelist."
 

@@ -369,6 +369,17 @@ class HostStickAPI:
                         "local_port": int(port),
                         "public_port": int(port),
                     })
+                    # A Bedrock server on a separate port adds a second tunnel
+                    # that carries both TCP and UDP (NetherNet signaling/media).
+                    # An older relay simply ignores it.
+                    bedrock = int(server.get("bedrock_port") or 0)
+                    if bedrock and bedrock != int(port):
+                        tunnels.append({
+                            "name": "server-" + str(name) + "-bedrock",
+                            "local_port": bedrock,
+                            "public_port": bedrock,
+                            "transport": "both",
+                        })
         except Exception:
             pass
         return tunnels
@@ -904,9 +915,14 @@ class HostStickAPI:
         if server_type == "minecraft":
             try:
                 if self.software.native(server.software):
-                    # Non-Java server: copy the native binary into the folder.
+                    # Non-Java server: copy the native binary into the folder
+                    # (and write its config so it binds HostStick's ports).
                     self.software.prepare_native(
-                        server.name, server.software, server.version
+                        server.name, server.software, server.version,
+                        port=int(server.port),
+                        bedrock_port=int(
+                            getattr(server, "bedrock_port", 0) or 0
+                        ),
                     )
                 else:
                     self.minecraft.prepare_server(
@@ -933,7 +949,7 @@ class HostStickAPI:
 
             # Fabric servers almost always need Fabric API, so fetch it now
             # and a fresh modded server can start with the core library ready.
-            if server.software == "fabric":
+            if server.software in ("fabric", "fabric-bedrock"):
                 try:
                     self.modrinth.install(
                         server.name, FABRIC_API_PROJECT
@@ -941,6 +957,26 @@ class HostStickAPI:
                 except Exception:
                     # Best effort: never block creating the server if Modrinth
                     # is unreachable or the version has no Fabric API build.
+                    pass
+
+            # "Fabric (bedrock support)": add Geyser + Floodgate so Bedrock
+            # clients can join, and point Geyser at the same port number.
+            if server.software == "fabric-bedrock":
+                try:
+                    self.modrinth.install(server.name, "floodgate")
+                except Exception:
+                    pass
+                try:
+                    self.software.install_geyser_fabric(server.directory)
+                except Exception:
+                    pass
+                try:
+                    self.software.write_geyser_config(
+                        Path(server.directory),
+                        int(getattr(server, "bedrock_port", 0)
+                            or (int(server.port) + 1)),
+                    )
+                except Exception:
                     pass
 
         if server_type != "minecraft":

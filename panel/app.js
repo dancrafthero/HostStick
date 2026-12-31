@@ -2552,6 +2552,7 @@ function softwareLabel(software) {
         paper: "Paper",
         purpur: "Purpur",
         fabric: "Fabric",
+        "fabric-bedrock": "Fabric (bedrock support)",
         spigot: "Spigot",
         bukkit: "Bukkit",
         forge: "Forge",
@@ -2568,6 +2569,7 @@ function softwareLabel(software) {
 function modrinthKind(software) {
     const map = {
         fabric: "mod",
+        "fabric-bedrock": "mod",
         forge: "mod",
         neoforge: "mod",
         paper: "plugin",
@@ -3728,31 +3730,58 @@ function serverAddressCardHtml(server) {
     const relayAvailable = !!(relay.configured || relay.connected);
     const relayOn = server.relay_enabled !== false;
     const localOn = !server.secure_access;
-    const localhost = "127.0.0.1:" + String(server.port || "");
-    const localAddr = localLanAddress(server);
-    const relayAddr = relayAddressFor(server.name);
 
-    let relayValue;
+    const hostOf = function (addr) {
+        return String(addr || "").replace(/:\d+$/, "");
+    };
+    const javaPort = String(server.port || "");
+    const bedPort = server.bedrock_port ? String(server.bedrock_port) : "";
+    const lanHost = hostOf(localLanAddress(server));
+
+    const relayAddr = relayAddressFor(server.name);
+    const relayHost = relayAddr ? hostOf(relayAddr) : "";
+
+    let relayJava, relayBed;
     if (!relayAvailable) {
-        relayValue = '<em class="muted">No relay connected</em>';
+        relayJava = relayBed = '<em class="muted">No relay connected</em>';
     } else if (!relayOn) {
-        relayValue = '<em class="muted">Off \u2014 not published</em>';
-    } else if (relayAddr) {
-        relayValue = '<code>' + escapeHtml(relayAddr) + '</code>';
+        relayJava = relayBed = '<em class="muted">Off \u2014 not published</em>';
+    } else if (relayHost) {
+        relayJava = '<code>' + escapeHtml(relayHost + ":" + javaPort) + '</code>';
+        relayBed = '<code>' + escapeHtml(relayHost + ":" + bedPort) + '</code>';
     } else {
-        relayValue = '<em class="muted">Connecting\u2026</em>';
+        relayJava = relayBed = '<em class="muted">Connecting\u2026</em>';
+    }
+
+    // Cross-play servers (Bedrock support) get a Java / Bedrock grid.
+    if (server.bedrock_port) {
+        const offClass = localOn ? "" : ' class="addr-off"';
+        return '<div class="server-address-card" id="server-address-card">' +
+            '<div class="addr-grid">' +
+            '<span class="addr-col-head"></span>' +
+            '<span class="addr-col-head">JAVA</span>' +
+            '<span class="addr-col-head">BEDROCK</span>' +
+            '<span class="addr-label">LOCALHOST</span>' +
+            '<code>' + escapeHtml("127.0.0.1:" + javaPort) + '</code>' +
+            '<code>' + escapeHtml("127.0.0.1:" + bedPort) + '</code>' +
+            '<span class="addr-cell-label">' + accessToggleHtml("local", localOn, false) + ' LOCAL (LAN)</span>' +
+            '<code' + offClass + '>' + escapeHtml(lanHost + ":" + javaPort) + '</code>' +
+            '<code' + offClass + '>' + escapeHtml(lanHost + ":" + bedPort) + '</code>' +
+            '<span class="addr-cell-label">' + accessToggleHtml("relay", relayOn, !relayAvailable) + ' RELAY</span>' +
+            relayJava + relayBed +
+            '</div></div>';
     }
 
     return '<div class="server-address-card" id="server-address-card">' +
         '<div class="addr-row"><span class="addr-switch-space"></span>' +
         '<span class="addr-label">LOCALHOST</span>' +
-        '<code>' + escapeHtml(localhost) + '</code></div>' +
+        '<code>' + escapeHtml("127.0.0.1:" + javaPort) + '</code></div>' +
         '<div class="addr-row"><span class="addr-switch">' + accessToggleHtml("local", localOn, false) + '</span>' +
         '<span class="addr-label">LOCAL (LAN)</span>' +
-        '<code' + (localOn ? "" : ' class="addr-off"') + '>' + escapeHtml(localAddr) + '</code></div>' +
+        '<code' + (localOn ? "" : ' class="addr-off"') + '>' + escapeHtml(localLanAddress(server)) + '</code></div>' +
         '<div class="addr-row"><span class="addr-switch">' + accessToggleHtml("relay", relayOn, !relayAvailable) + '</span>' +
         '<span class="addr-label">RELAY</span>' +
-        relayValue + '</div>' +
+        relayJava + '</div>' +
         '</div>';
 }
 

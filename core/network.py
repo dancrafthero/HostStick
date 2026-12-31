@@ -103,6 +103,10 @@ def get_reserved_server_ports():
             "management_port"
         )
 
+        bedrock_port = data.get(
+            "bedrock_port"
+        )
+
         try:
 
             if port is not None:
@@ -121,6 +125,19 @@ def get_reserved_server_ports():
             if management_port is not None:
                 ports.add(
                     int(management_port)
+                )
+
+        except (
+            TypeError,
+            ValueError,
+        ):
+            pass
+
+        try:
+
+            if bedrock_port:
+                ports.add(
+                    int(bedrock_port)
                 )
 
         except (

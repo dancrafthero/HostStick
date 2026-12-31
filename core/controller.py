@@ -245,6 +245,11 @@ class ServerController:
                 "relay_enabled",
                 True
             ),
+            "bedrock_port": getattr(
+                server,
+                "bedrock_port",
+                0
+            ) or 0,
             "memory": memory,
 
             "memory_used_bytes": (

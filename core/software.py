@@ -1868,8 +1868,9 @@ class SoftwareCatalog:
     @staticmethod
     def supported():
         return (
-            "vanilla", "paper", "purpur", "fabric", "spigot", "bukkit",
-            "forge", "neoforge", "sponge", "pumpkin", "soulshale",
+            "vanilla", "paper", "purpur", "fabric", "fabric-bedrock",
+            "spigot", "bukkit", "forge", "neoforge", "sponge", "pumpkin",
+            "soulshale",
         )
 
     @staticmethod
@@ -1882,6 +1883,8 @@ class SoftwareCatalog:
 
     def list_versions(self, software):
         software = str(software or "vanilla").lower()
+        if software == "fabric-bedrock":
+            software = "fabric"
         if software == "vanilla":
             return self.minecraft.list_version_info(False)
         if software == "paper":
@@ -1895,6 +1898,8 @@ class SoftwareCatalog:
 
     def install_version(self, software, version):
         software = str(software or "vanilla").lower()
+        if software == "fabric-bedrock":
+            software = "fabric"
         if software == "vanilla":
             return self.minecraft.install_version(version)
         if software == "paper":
@@ -1914,6 +1919,8 @@ class SoftwareCatalog:
         in a single stream, so their progress is derived from the transfer.
         """
         software = str(software or "vanilla").lower()
+        if software == "fabric-bedrock":
+            software = "fabric"
 
         def report(done, total):
             if total:
@@ -1953,6 +1960,8 @@ class SoftwareCatalog:
 
     def remove_version(self, software, version):
         software = str(software or "").lower()
+        if software == "fabric-bedrock":
+            software = "fabric"
         if software == "vanilla":
             return self.minecraft.remove_version(version)
         if software == "paper":
@@ -1966,6 +1975,8 @@ class SoftwareCatalog:
 
     def is_installed(self, software, version):
         software = str(software or "vanilla").lower()
+        if software == "fabric-bedrock":
+            software = "fabric"
         if software == "vanilla":
             return self.minecraft.is_version_installed(version)
         if software == "paper":
@@ -1977,6 +1988,8 @@ class SoftwareCatalog:
 
     def source_jar(self, software, version):
         software = str(software or "vanilla").lower()
+        if software == "fabric-bedrock":
+            software = "fabric"
         if software == "paper":
             return self.paper.root / version / "server.jar"
         if software == "fabric":
@@ -1988,14 +2001,18 @@ class SoftwareCatalog:
 
     def executable(self, software, version):
         software = str(software or "").lower()
+        if software == "fabric-bedrock":
+            software = "fabric"
         provider = self.providers.get(software)
         if provider is None or not self.native(software):
             return None
         return provider.executable(version)
 
-    def prepare_native(self, name, software, version):
+    def prepare_native(self, name, software, version, port=None, bedrock_port=None):
         """Copy a native server binary into the server folder and record it."""
         software = str(software or "").lower()
+        if software == "fabric-bedrock":
+            software = "fabric"
         provider = self.providers.get(software)
         if provider is None or not self.native(software):
             raise SoftwareError(f"'{software}' is not a native server.")
@@ -2020,10 +2037,110 @@ class SoftwareCatalog:
         (directory / "hoststick-native.json").write_text(
             json.dumps(meta, indent=2) + "\n", encoding="utf-8"
         )
+
+        # Software-specific config so the server binds the ports HostStick
+        # allocated (including the Bedrock/NetherNet port for Pumpkin).
+        if software == "fabric-bedrock":
+            self._write_geyser_config(
+                directory, port, bedrock_port
+            )
+
         return meta
+
+    def install_geyser_fabric(self, directory):
+        """Fetch the latest Geyser Fabric build from Geyser's download service.
+
+        Geyser's Fabric artefact is not published per Minecraft version (so
+        Modrinth's exact-version filter misses it); the official build is used.
+        """
+        mods = Path(directory) / "mods"
+        mods.mkdir(parents=True, exist_ok=True)
+        destination = mods / "geyser-fabric.jar"
+        _download(
+            "https://download.geysermc.org/v2/projects/geyser/"
+            "versions/latest/builds/latest/downloads/fabric",
+            destination,
+            minimum=100000,
+        )
+        return destination
+
+    def write_geyser_config(self, directory, bedrock_port):
+        """Write Geyser-Fabric's config. Its own NetherNet port (TCP + UDP) is
+        the Bedrock port, separate from the Java port, so built-in signaling
+        works with no external service and Floodgate handles Bedrock auth."""
+        try:
+            bed_port = int(bedrock_port)
+        except (TypeError, ValueError):
+            bed_port = 0
+        config_dir = Path(directory) / "config" / "Geyser-Fabric"
+        config_dir.mkdir(parents=True, exist_ok=True)
+        lines = [
+            "# Managed by HostStick.",
+            "bedrock:",
+            "  address: 0.0.0.0",
+            "  port: %d" % bed_port,
+            "  transport: nethernet",
+            "java:",
+            "  auth-type: floodgate",
+            "",
+        ]
+        path = config_dir / "config.yml"
+        temporary = path.with_suffix(".yml.tmp")
+        temporary.write_text("\n".join(lines), encoding="utf-8")
+        temporary.replace(path)
+        return path
+
+    def _write_pumpkin_config(self, directory, port, bedrock_port):
+        """Write pumpkin.toml: Java on the game port, Bedrock (NetherNet, TCP
+        and UDP) on the paired Bedrock port, Anvil chunks for compatibility."""
+        try:
+            java_port = int(port)
+        except (TypeError, ValueError):
+            java_port = 0
+        try:
+            bed_port = int(bedrock_port or 0)
+        except (TypeError, ValueError):
+            bed_port = 0
+        if bed_port <= 0 and java_port > 0:
+            bed_port = java_port + 1
+
+        lines = [
+            "# Managed by HostStick. Regenerated when the server is prepared.",
+            "",
+            "[networking.java]",
+            "enabled = true",
+            'address = "0.0.0.0:%d"' % java_port,
+            "",
+            "[networking.bedrock]",
+            "enabled = true",
+            "",
+            "[networking.bedrock.nethernet]",
+            "enabled = true",
+            'address = "0.0.0.0:%d"' % bed_port,
+            'external_ip = ""',
+            "",
+            "[commands]",
+            "use_console = true",
+            "use_tty = false",
+            "",
+            "[logging]",
+            "enabled = true",
+            "color = false",
+            "",
+            "[world.chunk]",
+            'type = "anvil"',
+            "",
+        ]
+        path = Path(directory) / "pumpkin.toml"
+        temporary = path.with_suffix(".toml.tmp")
+        temporary.write_text("\n".join(lines), encoding="utf-8")
+        temporary.replace(path)
+        return path
 
     def source_dir(self, software, version):
         software = str(software or "vanilla").lower()
+        if software == "fabric-bedrock":
+            software = "fabric"
         if not self.tree_based(software):
             return None
         provider = self.providers.get(software)

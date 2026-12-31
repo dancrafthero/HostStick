@@ -4448,6 +4448,38 @@ body.tour-active .content {
 .addr-switch-space { display: inline-flex; flex: 0 0 auto; width: 34px; height: 19px; }
 .addr-row code.addr-off { color: var(--muted); }
 
+/* Cross-play servers: Java / Bedrock columns */
+.addr-grid {
+    display: grid;
+    grid-template-columns: minmax(150px, auto) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 18px;
+    align-items: center;
+}
+.addr-col-head {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+.addr-cell-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+.addr-grid code { color: var(--accent); font-size: 13px; overflow-wrap: anywhere; }
+.addr-grid .addr-label {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+.addr-grid code.addr-off { color: var(--muted); }
+.addr-grid em { font-style: normal; }
+
 .mini-toggle { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
 .mini-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .mini-slider {

@@ -28,6 +28,7 @@ MAX_FILE = 200 * 1024 * 1024
 # software -> (project_type, Modrinth loader, folder, human label)
 SUPPORT = {
     "fabric": ("mod", "fabric", "mods", "Fabric"),
+    "fabric-bedrock": ("mod", "fabric", "mods", "Fabric (bedrock support)"),
     "forge": ("mod", "forge", "mods", "Forge"),
     "neoforge": ("mod", "neoforge", "mods", "NeoForge"),
     "paper": ("plugin", "paper", "plugins", "Paper"),

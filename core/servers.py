@@ -11,11 +11,15 @@ try:
     from .network import (
         find_available_port,
         find_management_port,
+        port_available,
+        get_reserved_server_ports,
     )
 except ImportError:
     from network import (
         find_available_port,
         find_management_port,
+        port_available,
+        get_reserved_server_ports,
     )
 
 
@@ -25,6 +29,11 @@ SERVERS_DIR = ROOT / "servers"
 SERVER_NAME_PATTERN = re.compile(
     r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
 )
+
+# Software that also serves Minecraft: Bedrock clients (via NetherNet). Such a
+# server reserves a second port (the game port + 1) for Bedrock, which binds
+# both TCP and UDP.
+BEDROCK_SOFTWARE = {"pumpkin", "fabric-bedrock"}
 
 MEMORY_MIN_MB = 128
 MEMORY_MAX_MB = 1024 * 1024  # 1 TB - purely a sanity limit
@@ -135,6 +144,9 @@ class Server:
     # New servers default to OFF (LAN on); servers that predate this field keep
     # whatever they had (load_server's default is True - see below).
     relay_enabled: bool = False
+    # Bedrock/NetherNet port (native Bedrock-capable software only; 0 = none).
+    # Binds both TCP and UDP. Always game port + 1 when possible.
+    bedrock_port: int = 0
     # Minecraft game rules managed by HostStick: {logical_key: value}.
     # They are re-applied every time the server starts.
     gamerules: dict = field(default_factory=dict)
@@ -159,6 +171,7 @@ KNOWN_KEYS = {
     "include_in_restart",
     "secure_access",
     "relay_enabled",
+    "bedrock_port",
     "gamerules",
 }
 
@@ -217,6 +230,9 @@ class ServerManager:
             ),
             "relay_enabled": bool(
                 getattr(server, "relay_enabled", False)
+            ),
+            "bedrock_port": int(
+                getattr(server, "bedrock_port", 0) or 0
             ),
             "gamerules": dict(server.gamerules or {}),
         })
@@ -295,6 +311,24 @@ class ServerManager:
                 exclude_ports={port}
             )
 
+        # Bedrock-capable software (Pumpkin) also needs a second port for its
+        # NetherNet listener, which binds TCP and UDP. Prefer game port + 1.
+        bedrock_port = 0
+
+        if str(software or "").lower() in BEDROCK_SOFTWARE:
+            candidate = int(port) + 1
+
+            excluded = {int(port), int(management_port)}
+
+            if (
+                candidate > 65535
+                or candidate in get_reserved_server_ports()
+                or not port_available(candidate)
+            ):
+                candidate = find_available_port(exclude_ports=excluded)
+
+            bedrock_port = candidate
+
         directory = self.server_directory(name)
 
         server = Server(
@@ -311,6 +345,7 @@ class ServerManager:
             loader=str(loader or "").lower(),
             management_port=management_port,
             include_in_restart=bool(include_in_restart),
+            bedrock_port=bedrock_port,
             gamerules=dict(gamerules or {}),
         )
 
@@ -414,6 +449,7 @@ class ServerManager:
             secure_access=bool(data.get("secure_access", False)),
             # Servers that predate this field stay as they were (published).
             relay_enabled=bool(data.get("relay_enabled", True)),
+            bedrock_port=int(data.get("bedrock_port", 0) or 0),
             gamerules=gamerules,
             extra={
                 key: value
