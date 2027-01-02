@@ -1,0 +1,15 @@
+.git
+.github
+.env
+.env.*
+__pycache__
+*.py[cod]
+backups
+hoststick
+docker/dist
+data
+logs
+runtime
+servers
+examples/hoststick
+templates

@@ -3,6 +3,10 @@ servers/*
 data/*
 logs/*
 backups/*
+hoststick/
+docker/dist/
+examples/hoststick/
+templates/docker/hoststick/
 _backups/
 __pycache__/
 *.py[cod]

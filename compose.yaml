@@ -1,0 +1,20 @@
+services:
+  hoststick:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hoststick
+    image: hoststick:dev
+    init: true
+    mem_limit: 2g
+    mem_reservation: 1g
+    ports:
+      - "64001:64001/tcp"
+      - "25565:25565/tcp"
+      - "19132:19132/udp"
+    restart: unless-stopped
+    stop_grace_period: 2m
+    volumes:
+      - ./docker/dist:/data
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro

@@ -42,7 +42,7 @@ Java. You have two ways to provide them:
   the right one for you. Use the Java on your computer, or fetch one onto the
   drive with the `tools/fetch-java` scripts (needs internet once).
 
-Either way nothing is *installed* on the computer. Other things to know:
+Either way nothing is _installed_ on the computer. Other things to know:
 
 - **A USB stick, external drive, or plain folder** to hold everything.
 - **Admin permissions** may be needed on some systems. On Windows, letting a
@@ -67,6 +67,7 @@ lives. To "install" it, just copy the folder onto your drive.
 4. Done. You can now run HostStick from that drive on any computer.
 
 Tips:
+
 - Format the drive as **exFAT**, so it works on every OS out of the box.
 - **Never** unplug the drive while HostStick is running; use the launcher to
   stop it first so your worlds are saved.
@@ -82,18 +83,19 @@ using a local (LAN) or relay address that starts with `http://`.)
 Everything you double-click lives in one folder, **`LAUNCHERS/`**, one file per
 system (full details: [`LAUNCHERS/README.md`](LAUNCHERS/README.md)):
 
-| System        | Launcher                                |
-|---------------|-----------------------------------------|
-| Windows       | `Start-Stop HostStick (Windows).bat`    |
-| Linux (x64)   | `Start-Stop HostStick (Linux x64)`      |
-| Linux (arm64) | `Start-Stop HostStick (Linux arm64)`    |
-| macOS         | `Start-Stop HostStick (macOS).command`  |
+| System        | Launcher                                          |
+| ------------- | ------------------------------------------------- |
+| Windows       | `Start-Stop HostStick (Windows).bat`              |
+| Linux (x64)   | `Start-Stop HostStick (Linux x64)`                |
+| Linux (arm64) | `Start-Stop HostStick (Linux arm64)`              |
+| macOS         | `Start-Stop HostStick (macOS).command`            |
+| Docker        | `sh "LAUNCHERS/Start-Stop HostStick (Docker).sh"` |
 
-Double-click yours: it starts HostStick if it is stopped, or stops it (saving
+The desktop launchers start HostStick if it is stopped, or stop it (saving
 your worlds first) if it is running. On Linux pick x64 for a normal PC or arm64
 for ARM. It is a native program because Linux file managers only run an
 executable on double-click (scripts and `.desktop` files just open in an
-editor).
+editor). For Docker, use the command in the Docker section below instead.
 
 HostStick is a Python 3 app but needs no Python install: the launchers use the
 Python on the drive (`runtime/python/`) if present, or a system Python 3
@@ -102,6 +104,91 @@ internet). The launchers only open the panel; they do not open a browser for
 you, and you can close their window (HostStick keeps running).
 
 ---
+
+## Run with Docker
+
+### Run the published image
+
+The ready-to-run example downloads the published image; it does not build from
+source. From the repository root, run:
+
+```sh
+docker compose --project-directory templates/docker \
+  -f templates/docker/services/compose.yaml pull
+docker compose --project-directory templates/docker \
+  -f templates/docker/services/compose.yaml up -d
+```
+
+Open the panel at `http://localhost:64001`. Data is stored in
+`templates/docker/hoststick/` on the host. The container includes Java 21 and
+starts enabled servers automatically after restarts; it stops servers cleanly
+when the container is stopped. The `services/hoststick/.env` file sets the
+container timezone and can be edited for your location. No database is
+required. The release workflow publishes
+`ghcr.io/dancrafthero/hoststick`; GHCR must allow public pulls for this example
+to work without logging in. After the first release
+publishes the package, make it public in the package's GitHub settings if it is
+private.
+
+The ready-to-use deployment layout is:
+
+```text
+templates/docker/
+├── hoststick/ (created at runtime; persistent container data)
+└── services/
+    ├── compose.yaml -> ../../../examples/compose.yaml
+    └── hoststick/
+        └── .env
+```
+
+Only `services/hoststick/.env` is included initially. Compose mounts
+`templates/docker/hoststick/` at `/data` in the container, where HostStick
+creates its configuration, server, backup, log and runtime directories. The
+Compose file is a symlink to the shared example, so the image, ports, resource
+limits and shutdown settings stay consistent. The `--project-directory
+templates/docker` option keeps the bind mount and `.env` paths anchored to this
+template, even though the Compose file is under `services/`.
+
+The Compose example publishes the panel, the default Java server port
+(`25565/tcp`) and Bedrock port (`19132/udp`). Add a `ports` entry for each
+additional server port you configure in HostStick. The panel port is published
+on the host's network interfaces; restrict access with your firewall and set a
+panel password before exposing it beyond a trusted network.
+
+To run it directly without Compose, from the repository root:
+
+```sh
+mkdir -p templates/docker/hoststick
+docker pull ghcr.io/dancrafthero/hoststick:latest
+docker run -d \
+  --name hoststick \
+  --init \
+  --restart unless-stopped \
+  --stop-timeout 120 \
+  --memory 2g \
+  --memory-reservation 1g \
+  -p 64001:64001/tcp \
+  -p 25565:25565/tcp \
+  -p 19132:19132/udp \
+  --env-file templates/docker/services/hoststick/.env \
+  -v "$PWD/templates/docker/hoststick:/data" \
+  -v /etc/localtime:/etc/localtime:ro \
+  -v /etc/timezone:/etc/timezone:ro \
+  ghcr.io/dancrafthero/hoststick:latest
+```
+
+To build and run the image from the source instead, use the root-level Compose
+file: `docker compose up --build -d`. It tags the local image as `hoststick:dev`
+and stores its data in `docker/dist/`. CI tests the repository's bundled Python
+version, 3.12.16, on pull requests and release tags; publishing a GitHub Release
+builds and pushes versioned and `latest` images. The `pr-review.yaml` workflow
+publishes same-repository previews as
+`ghcr.io/dancrafthero/hoststick:pr-<number>`. Fork pull requests still build
+the image, but cannot publish to this repository's package.
+
+Alternatively, the Docker launcher in `LAUNCHERS/` downloads the published
+image on first use and toggles the container between running and stopped on
+later runs. Its data is stored in the repository-root `hoststick/` directory.
 
 ## Playing with friends
 
@@ -117,18 +204,20 @@ you, and you can close their window (HostStick keeps running).
 
 ## Project layout
 
-| Path | What it is |
-|------|------------|
-| `api.py` | panel entry point |
-| `hoststick.py` | command-line entry point |
-| `LAUNCHERS/` | the double-click launchers, one per OS ([`LAUNCHERS/README.md`](LAUNCHERS/README.md)) |
-| `tools/` | extra launchers (Setup Python, Tasks) and helper scripts |
-| `panel/` | the web panel (HTML/CSS/JS) |
-| `core/` | server management, panel API, relay client |
-| `bin/` | the relay tunnel agent (client side) |
-| `config/` | default configuration |
-| `runtime/` | bundled Python, Java and the relay agent (not part of the code download) |
-| `servers/`, `data/`, `logs/`, `backups/` | created automatically at runtime |
+| Path                                     | What it is                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------- |
+| `api.py`                                 | panel entry point                                                               |
+| `hoststick.py`                           | command-line entry point                                                        |
+| `LAUNCHERS/`                             | launchers for each OS and Docker ([`LAUNCHERS/README.md`](LAUNCHERS/README.md)) |
+| `tools/`                                 | extra launchers (Setup Python, Tasks) and helper scripts                        |
+| `panel/`                                 | the web panel (HTML/CSS/JS)                                                     |
+| `core/`                                  | server management, panel API, relay client                                      |
+| `bin/`                                   | the relay tunnel agent (client side)                                            |
+| `config/`                                | default configuration                                                           |
+| `examples/compose.yaml`                  | shared Compose configuration for the published image                            |
+| `templates/docker/`                      | ready-to-run Docker deployment layout                                           |
+| `runtime/`                               | bundled Python, Java and the relay agent (not part of the code download)        |
+| `servers/`, `data/`, `logs/`, `backups/` | created automatically at runtime                                                |
 
 ---
 

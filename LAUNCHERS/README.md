@@ -1,6 +1,6 @@
 # HostStick launchers
 
-Everything you double-click is in **one folder, `LAUNCHERS/`**:
+The launchers are in **one folder, `LAUNCHERS/`**:
 
 | System        | Launcher                                |
 |---------------|-----------------------------------------|
@@ -8,8 +8,16 @@ Everything you double-click is in **one folder, `LAUNCHERS/`**:
 | Linux (x64)   | `Start-Stop HostStick (Linux x64)`      |
 | Linux (arm64) | `Start-Stop HostStick (Linux arm64)`    |
 | macOS         | `Start-Stop HostStick (macOS).command`  |
+| Docker        | `Start-Stop HostStick (Docker).sh`      |
 
-Double-click yours and it does the sensible thing automatically:
+For Docker, run `sh "LAUNCHERS/Start-Stop HostStick (Docker).sh"` from the
+project folder. It downloads and starts the published image on first use, then
+toggles the container between running and stopped on later runs. Docker must be
+installed and running. Its data is kept in the `hoststick/` folder in the
+project root, alongside the `LAUNCHERS/` directory.
+
+For the desktop launchers, double-click yours and it does the sensible thing
+automatically:
 
 - **HostStick is stopped:** it starts the panel.
 - **HostStick is running:** it saves and stops every server, then stops the panel.
